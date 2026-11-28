@@ -39,6 +39,10 @@ L'utilisateur est débutant : explique simplement, en français.
   `js/chess-review.js` (revoir ta partie), `js/chess-openings.js` (4 ouvertures),
   `js/chess-daily.js` (problème du jour ; son stock `js/chess-daily-data.js` est
   fabriqué par `outils/echecs/problemes.mjs`, voir son README).
+- `js/compass.js` : la Boussole (Moi) : bilan de vie de la semaine en 10 domaines (gardé
+  par lundi dans `state.compass.checks`), levier et action, journée type calée sur le réveil,
+  qui tu veux devenir (`state.compass.vision`) et le texte à copier pour Claude ;
+  `js/maxing.js` : Vrai ou bullshit, 36 idées vérifiées (réponses dans `state.compass.myths`).
 - `js/rival.js` : toi contre toi la semaine dernière ; `js/binder.js` : le classeur
   des exercices (découverts à leur première séance). Calculés, jamais stockés.
 - `js/clins.js` : clins d'œil à Game of Thrones (une réplique certains jours, Fantôme

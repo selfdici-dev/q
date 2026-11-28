@@ -601,9 +601,9 @@ export const HELP = {
   moi: {
     title: 'Comment marche Moi',
     lines: [
-      'Programme : tes 12 semaines. Bilan : ta semaine à copier pour Claude. Livres : quoi lire.',
-      'Argent : une leçon de 10 minutes à la fois, puis des cartes de révision juste avant l’oubli.',
-      'Réglages : habitudes, règles, thème et sauvegarde. Exporte une fois par semaine.',
+      'Boussole : ton bilan de vie en 2 minutes, ta journée type, qui tu veux devenir, Vrai ou bullshit.',
+      'Programme : tes 12 semaines. Bilan : ta semaine pour Claude. Argent : une leçon à la fois.',
+      'Livres : quoi lire. Réglages : habitudes, thème et sauvegarde. Exporte une fois par semaine.',
     ],
   },
 };

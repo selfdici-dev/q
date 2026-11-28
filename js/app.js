@@ -16,6 +16,11 @@ import { createMoney, DEFAULT_CALC, DEFAULT_WEALTH } from './money.js';
 import { createArcade } from './arcade.js';
 import { quoteOfDay } from './quotes.js';
 import { daySummary, weekSummary } from './summary.js';
+import {
+  AREAS, VALUES, VALUES_MAX, VISION_FIELDS, COMPASS_ASK, compassOf, checkFor, pickAnswer, compassResult, compassTrend,
+  moodAlert, areaQuestion, adviceFor, setVision, visionOf, dayTemplate, screensOff, compassSummary, weekOf,
+} from './compass.js';
+import { MYTHS, MYTH_CATS, mythCheck, mythProgress, answerMyth } from './maxing.js';
 import { backupStatus, validateBackup } from './backup.js';
 import { figureFor, figureSVG, focusFor } from './figures.js';
 import { drawingSVG } from './drawings.js';
@@ -82,6 +87,8 @@ function freshState() {
     records: {},
     srs: {},
     myCards: [],
+    // Boussole (compass.js) : bilans de la semaine (par lundi), qui tu veux devenir, Vrai ou bullshit
+    compass: { checks: {}, vision: {}, myths: {} },
     // records de la borne d'arcade
     games: {
       blocs: { best: 0, plays: 0, lines: 0, cur: null }, calc: { best: 0, plays: 0, streak: 0 },
@@ -509,7 +516,7 @@ function render() {
   }
   const tab = currentTab();
   const views = { jour: viewToday, focus: viewFocus, sport: viewSport, manger: viewFood, argent: viewMe, moi: viewMe, revision: viewRevision, jeux: () => arcade.view() };
-  const me = ['Moi', 'Programme, bilan, argent, livres, réglages'];
+  const me = ['Moi', 'Boussole, programme, bilan, argent, livres'];
   const heads = {
     focus: ['Focus', 'Une seule chose à la fois'],
     sport: ['Salle', 'Ta séance, tes postes, tes records'],
@@ -1648,14 +1655,132 @@ function testsBody() {
 // 5 sous-onglets : les outils (anciennement « Apps ») sont rangés dans Programme ;
 // Argent (ancien onglet) est ici. #argent ouvre Moi › Argent : c'est là que
 // s'ouvrent les leçons, y compris depuis le plan du jour.
-const ME_TABS = [['programme', 'Programme'], ['bilan', 'Bilan'], ['argent', 'Argent'], ['livres', 'Livres'], ['reglages', 'Réglages']];
+const ME_TABS = [['boussole', 'Boussole'], ['programme', 'Programme'], ['bilan', 'Bilan'], ['argent', 'Argent'], ['livres', 'Livres'], ['reglages', 'Réglages']];
 
 function viewMe() {
   const onMoney = currentTab() === 'argent';
   const sub = onMoney ? 'argent' : ME_TABS.some(([id]) => id === state.ui.meTab) ? state.ui.meTab : 'programme';
-  const body = { programme: viewProgram, bilan: viewReview, argent: money.view, livres: viewBooks, reglages: viewSettings }[sub]();
+  const body = { boussole: viewCompass, programme: viewProgram, bilan: viewReview, argent: money.view, livres: viewBooks, reglages: viewSettings }[sub]();
   // depuis #argent, les autres sous-onglets ramènent sur #moi
-  return `<nav class="subtabs five">${ME_TABS.map(([id, label]) => `<button class="${sub === id ? 'on' : ''}" data-act="me-tab" data-id="${id}"${onMoney && id !== 'argent' ? ' data-go="moi"' : ''}>${label}</button>`).join('')}</nav>${body}`;
+  return `<nav class="subtabs six">${ME_TABS.map(([id, label]) => `<button class="${sub === id ? 'on' : ''}" data-act="me-tab" data-id="${id}"${onMoney && id !== 'argent' ? ' data-go="moi"' : ''}>${label}</button>`).join('')}</nav>${body}`;
+}
+
+// ---------- Boussole ----------
+// Ton bilan de vie de la semaine (une question à la fois), ta journée type,
+// qui tu veux devenir, et Vrai ou bullshit. La question affichée et la carte
+// retournée : mémoire d'écran seulement ; les réponses vont dans state.compass.
+const compassUI = { redo: false, i: 0, myth: null };
+
+// Tes heures du jour : le réveil (celui du réveil progressif s'il tourne) et le coucher visés.
+function compassTimes(today) {
+  const p = wakePlan(state.settings.wakePlanStart, today, state.settings.wakeTarget);
+  const wake = p ? p.nextWake : state.settings.wakeTarget;
+  const bed = bedGoal(state, today);
+  return { wake, bed, fr: { wake: clockFr(wake), off: clockFr(screensOff(bed)) } };
+}
+
+function viewCompass() {
+  const today = todayKey();
+  const c = compassOf(state.compass);
+  const answers = checkFor(c, today);
+  const res = compassResult(answers);
+  const t = compassTimes(today);
+  const week = fromKey(weekOf(today)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const v = visionOf(c);
+  const filled = (v.values.length ? 1 : 0) + VISION_FIELDS.filter((f) => v[f.id]).length;
+  const p = mythProgress(c.myths);
+  return `${!res.complete || compassUI.redo ? compassAsk(answers, res, t, week) : compassResultCard(c, today, answers, res, t, week)}
+  <div class="folds">
+    ${fold('cmp-day', icon('clock'), 'Ta journée type', `Debout à ${t.fr.wake}, au lit à ${clockFr(t.bed)}`, '', compassDay(t))}
+    ${fold('cmp-vision', icon('target'), 'Qui tu veux devenir', 'Ce qui compte pour toi, ton vœu, ton plan', `<span class="pill ${filled === VISION_FIELDS.length + 1 ? 'ok' : ''}">${filled}/${VISION_FIELDS.length + 1}</span>`, compassVision(c))}
+    ${fold('cmp-myths', icon('lightbulb'), 'Vrai ou bullshit ?', 'Looksmaxxing, life maxing, argent : vérifié', `<span class="pill ${p.next ? '' : 'ok'}">${p.done}/${p.total}</span>`, compassMyths(c))}
+  </div>`;
+}
+
+// Le bilan, une question à la fois : on touche une réponse, la suivante arrive.
+function compassAsk(answers, res, t, week) {
+  const first = AREAS.findIndex((a) => answers[a.id] === undefined);
+  const n = compassUI.redo ? Math.min(compassUI.i, AREAS.length - 1) : Math.max(0, first);
+  const a = AREAS[n];
+  return `<section class="card compass-ask">
+    <div class="card-head"><h2>${icon('compass')}Ta boussole</h2><span class="pill">${n + 1}/${AREAS.length}</span></div>
+    <div class="bar">${tweenBar('compass', ((compassUI.redo ? n : res.done) / AREAS.length) * 100)}</div>
+    <p class="hint">${res.done || compassUI.redo ? `Bilan de la semaine du ${week}, sur les 7 derniers jours.` : `Ton bilan de la semaine du ${week} : 10 questions, 2 minutes, en touches. Réponds pour les 7 derniers jours, franchement : personne d’autre ne le voit. Le dimanche, c’est idéal.`}</p>
+    <p class="cmp-area"><span class="cmp-area-ico" aria-hidden="true">${icon(a.icon)}</span><strong>${esc(a.name)}</strong></p>
+    <p class="cmp-q">${esc(nbsp(areaQuestion(a, t.fr)))}</p>
+    <div class="answers cmp-answers">${a.a.map((label, v) => `<button class="answer ${answers[a.id] === v ? 'picked' : ''}" data-act="compass-pick" data-id="${a.id}" data-v="${v}" aria-pressed="${answers[a.id] === v}">${esc(label)}</button>`).join('')}</div>
+    <div class="row cmp-nav">
+      ${n > 0 ? `<button class="btn ghost small" data-act="compass-back" data-i="${n - 1}">← Précédente</button>` : ''}
+      ${compassUI.redo && res.complete ? '<button class="btn ghost small" data-act="compass-done">Voir mon résultat</button>' : ''}
+    </div>
+  </section>`;
+}
+
+const MOOD_NOTES = {
+  low: 'Moral bas cette semaine. Souvent, ça passe : bouge, sors à la lumière, parle à quelqu’un. Si ça dure deux semaines, parles-en à ton médecin.',
+  twice: 'Deux semaines de moral bas : c’est le moment d’en parler à ton médecin, ou à Fil Santé Jeunes (0 800 235 236, gratuit et anonyme). Ce n’est pas une faiblesse, et ça se soigne bien.',
+};
+
+function compassResultCard(c, today, answers, res, t, week) {
+  const trend = compassTrend(c, today);
+  const mood = moodAlert(c, today);
+  const lever = AREAS.find((a) => a.id === res.lever);
+  const strong = AREAS.find((a) => a.id === res.strong);
+  const arrow = (d) => (d > 0 ? '<span class="cmp-trend up" title="en hausse">▲</span>' : d < 0 ? '<span class="cmp-trend down" title="en baisse">▼</span>' : '');
+  return `<section class="card compass-result">
+    <div class="card-head"><h2>${icon('compass')}Ta boussole</h2><span class="pill">du ${fromKey(weekOf(today)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span></div>
+    <div class="cmp-score"><b>${res.overall}</b><span>/100</span>${trend?.overall != null ? `<small>${trend.overall > 0 ? '+' : ''}${trend.overall} depuis la semaine d’avant</small>` : ''}</div>
+    <div class="cmp-lever">
+      <span class="cmp-lever-ico" aria-hidden="true">${icon(lever.icon)}</span>
+      <div><p class="eyebrow">Ton levier de la semaine</p><strong>${esc(lever.name)}</strong><p>${esc(nbsp(adviceFor(lever.id, answers[lever.id], t.fr)))}</p></div>
+    </div>
+    ${strong ? `<p class="hint cmp-strong">${icon('sparkles')}Ton point fort : <strong>${esc(strong.name)}</strong>. Garde-le, il porte le reste.</p>` : ''}
+    ${mood ? `<div class="cmp-mood">${icon('sprout')}<p>${esc(nbsp(MOOD_NOTES[mood]))} Des idées noires ? Le 3114, gratuit, jour et nuit.</p></div>` : ''}
+    <ul class="cmp-bars">${res.scores.map((s) => {
+      const a = AREAS.find((x) => x.id === s.id);
+      return `<li><span class="cmp-name">${icon(a.icon)}${esc(a.name)}</span><div class="bar"><span style="width:${s.pct}%"></span></div><small>${esc(a.a[s.v])}${arrow(trend?.delta[s.id] ?? 0)}</small></li>`;
+    }).join('')}</ul>
+    <button class="btn primary wide copy-btn" data-act="copy-compass">${icon('copy')}Copier ma boussole pour Claude</button>
+    <p class="hint center-hint">Ton bilan, ce qui compte pour toi et les chiffres de Cap, prêts à coller : Claude te dira quoi changer, et comment.</p>
+    <button class="btn ghost wide" data-act="compass-redo">${icon('refresh')}Refaire le bilan</button>
+  </section>`;
+}
+
+function compassDay(t) {
+  return `<ol class="cmp-day">${dayTemplate(t.wake, t.bed).map((b) => `<li><time>${clockFr(b.at)}</time><span class="cmp-day-ico" aria-hidden="true">${icon(b.icon)}</span><div><strong>${esc(b.title)}</strong><small>${esc(nbsp(b.text))}</small></div></li>`).join('')}</ol>
+    <p class="hint">Deux heures comptent vraiment : le réveil et le coucher, les mêmes 7 jours sur 7. Le reste bouge comme tu veux. Ton réveil visé se règle dans Réglages.</p>`;
+}
+
+function compassVision(c) {
+  const v = visionOf(c);
+  return `<p class="hint">C’est flou quand on te demande ce que tu veux ? Normal. Commence par ce qui compte pour toi, puis ton vœu en 4 temps : rêver, puis prévoir l’obstacle et ton plan (la méthode WOOP, qui aide à atteindre ses buts d’après 21 études).</p>
+    <p class="cmp-label">Ce qui compte le plus pour toi (${VALUES_MAX} au plus)</p>
+    <div class="chips cmp-values">${VALUES.map((x) => `<button class="chip ${v.values.includes(x) ? 'on' : ''}" data-act="compass-value" data-v="${esc(x)}" aria-pressed="${v.values.includes(x)}">${esc(x)}</button>`).join('')}</div>
+    ${VISION_FIELDS.map((f) => `<label>${esc(f.label)}<textarea data-compass="${f.id}" rows="2" placeholder="${esc(f.ph)}">${esc(c.vision[f.id] ?? '')}</textarea></label>`).join('')}
+    <p class="hint">Tout reste sur ton téléphone. Ça part avec « Copier ma boussole », pour que Claude t’aide à y voir clair.</p>`;
+}
+
+// Vrai ou bullshit : une carte, tu réponds, puis le verdict et sa source.
+function compassMyths(c) {
+  const p = mythProgress(c.myths);
+  const shown = compassUI.myth ? MYTHS.find((m) => m.id === compassUI.myth && c.myths[m.id]) : null;
+  if (!shown && !p.next) {
+    return `<div class="myth-end"><p class="cmp-score"><b>${p.right}</b><span>/${p.total}</span><small>bonnes réponses</small></p>
+      <p class="hint">${p.right >= p.total - 4 ? 'Presque tout bon : tu sais trier le vrai du bullshit.' : 'Relis les cartes ratées : c’est là qu’on apprend le plus.'} Ce qui marche vraiment : dormir à heures fixes, bouger, sécher, prendre soin de toi, être entouré, et un revenu avant d’investir.</p>
+      <button class="btn wide" data-act="myth-reset">${icon('refresh')}Rejouer</button></div>`;
+  }
+  const m = shown ?? p.next;
+  const r = shown ? mythCheck(m, c.myths[m.id]) : null;
+  return `<div class="myth-card${r ? ` is-${r.tone}` : ''}">
+    <div class="myth-top"><span class="pill">${MYTH_CATS[m.cat]}</span><small>${MYTHS.indexOf(m) + 1}/${MYTHS.length}</small></div>
+    <p class="myth-claim">« ${esc(nbsp(m.claim))} »</p>
+    ${r ? `<p class="myth-verdict">${r.right ? 'Bien vu' : 'Raté'} : <strong>${esc(r.label)}</strong></p>
+      <p>${esc(nbsp(m.why))}</p>
+      <p class="hint">Source : ${esc(m.src)}</p>
+      <button class="btn primary wide" data-act="myth-next">${p.next ? 'Carte suivante' : 'Voir mon score'}</button>`
+    : `<div class="myth-btns"><button class="btn" data-act="myth-pick" data-id="${m.id}" data-v="vrai">Vrai</button><button class="btn" data-act="myth-pick" data-id="${m.id}" data-v="faux">Bullshit</button></div>`}
+  </div>
+  <p class="hint center-hint">${p.done}/${p.total} cartes · ${p.right} bonne${p.right > 1 ? 's' : ''} réponse${p.right > 1 ? 's' : ''}. Chaque verdict vient d’une étude ou d’un organisme officiel.</p>`;
 }
 
 function avgLast7(field, today, map = (v) => v) {
@@ -2391,6 +2516,74 @@ const actions = {
   'copy-week'(el) {
     copyText(weekSummary(state, el.dataset.first, todayKey()), el, 'Bilan de la semaine copié : colle-le dans Claude.');
   },
+  // Boussole : une réponse, puis la question suivante (ou le résultat)
+  'compass-pick'(el) {
+    const today = todayKey();
+    const was = compassResult(checkFor(state.compass, today)).complete;
+    state.compass = pickAnswer(state.compass, today, el.dataset.id, Number(el.dataset.v));
+    save();
+    if (compassUI.redo) {
+      compassUI.i = AREAS.findIndex((a) => a.id === el.dataset.id) + 1;
+      if (compassUI.i >= AREAS.length) compassUI.redo = false;
+    }
+    const now = compassResult(checkFor(state.compass, today));
+    if (now.complete && !compassUI.redo) {
+      if (!was) toast('Bilan rempli : voici ton levier de la semaine.');
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    render();
+  },
+  'compass-back'(el) {
+    compassUI.redo = true;
+    compassUI.i = Math.max(0, Number(el.dataset.i) || 0);
+    render();
+  },
+  'compass-redo'() {
+    compassUI.redo = true;
+    compassUI.i = 0;
+    render();
+    window.scrollTo(0, 0);
+  },
+  'compass-done'() {
+    compassUI.redo = false;
+    render();
+  },
+  'copy-compass'(el) {
+    const today = todayKey();
+    const t = compassTimes(today);
+    const text = [compassSummary(state.compass, today, { wake: t.wake, bed: t.bed }), weekSummary(state, sprintInfo(state, today).current.first, today), COMPASS_ASK].join('\n\n');
+    copyText(text, el, 'Boussole copiée : colle-la dans Claude.');
+  },
+  'compass-value'(el) {
+    const before = visionOf(state.compass).values;
+    state.compass = setVision(state.compass, 'values', el.dataset.v);
+    const after = visionOf(state.compass).values;
+    if (after.length === before.length && !before.includes(el.dataset.v)) {
+      toast(`${VALUES_MAX} au plus : enlève-en une d’abord.`);
+      return;
+    }
+    save();
+    render();
+  },
+  'myth-pick'(el) {
+    const c = compassOf(state.compass);
+    state.compass = { ...c, myths: answerMyth(c.myths, el.dataset.id, el.dataset.v) };
+    compassUI.myth = el.dataset.id;
+    save();
+    render();
+  },
+  'myth-next'() {
+    compassUI.myth = null;
+    render();
+  },
+  'myth-reset'() {
+    state.compass = { ...compassOf(state.compass), myths: {} };
+    compassUI.myth = null;
+    save();
+    render();
+  },
   avatar() {
     showAvatar();
   },
@@ -2510,6 +2703,10 @@ document.addEventListener('change', (e) => {
     state.reviews[n] = { ...state.reviews[n], [el.dataset.q]: el.value };
     save();
     toast('Bilan enregistré.');
+  } else if (el.dataset.compass) {
+    state.compass = setVision(state.compass, el.dataset.compass, el.value);
+    save();
+    toast('Enregistré.');
   } else if (el.id === 'rules') {
     state.rules = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
     save();

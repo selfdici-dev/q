@@ -1129,6 +1129,62 @@ details.card.more .rules { margin-top: 10px; }
 .body-num.done { border-color: color-mix(in srgb, var(--pos) 55%, transparent); color: var(--pos); }
 .body-quiz { margin: 10px 0 6px; }
 .body-src { margin-bottom: 12px; }
+
+/* Boussole : le bilan une question à la fois, le résultat, la journée type, Vrai ou bullshit */
+.compass-ask .cmp-area { display: flex; align-items: center; gap: 10px; margin: 14px 0 2px; font-size: 1.05rem; }
+.cmp-area-ico, .cmp-lever-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.cmp-area-ico .ico, .cmp-lever-ico .ico { width: 20px; height: 20px; }
+.cmp-q { margin: 6px 0 12px; font-size: 1.12rem; font-weight: 650; line-height: 1.35; }
+.cmp-answers .answer { min-height: 48px; text-align: left; padding: 0 14px; font-size: 0.98rem; }
+.cmp-nav { justify-content: space-between; }
+.cmp-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 12px; }
+.cmp-score b { font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.cmp-score span { color: var(--muted); font-weight: 650; }
+.cmp-score small { flex-basis: 100%; color: var(--muted); }
+.cmp-lever { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cmp-lever .eyebrow { margin-bottom: 2px; }
+.cmp-lever strong { font-size: 1.08rem; }
+.cmp-lever p:last-child { margin: 4px 0 0; }
+.cmp-strong { margin: 12px 2px 0; }
+.cmp-strong .ico { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; color: var(--accent); }
+.cmp-mood { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.cmp-mood .ico { flex: none; margin-top: 2px; color: var(--pos); }
+.cmp-mood p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+.cmp-bars { list-style: none; margin: 16px 0 14px; padding: 0; display: grid; gap: 8px; }
+.cmp-bars li { display: grid; grid-template-columns: 7.2em 1fr; align-items: center; column-gap: 10px; }
+.cmp-bars .bar { margin: 0; }
+.cmp-bars small { grid-column: 2; color: var(--muted); font-size: 0.8rem; margin-top: -4px; }
+.cmp-name { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-name .ico { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.cmp-trend { margin-left: 6px; font-size: 0.7rem; }
+.cmp-trend.up { color: var(--pos); }
+.cmp-trend.down { color: var(--neg); }
+.compass-result .btn.ghost { margin-top: 6px; }
+.cmp-day { list-style: none; margin: 4px 0 10px; padding: 0; }
+.cmp-day li { display: grid; grid-template-columns: 4.4em 28px 1fr; gap: 8px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); }
+.cmp-day li:first-child { border-top: 0; }
+.cmp-day time { font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.cmp-day-ico { color: var(--accent); }
+.cmp-day-ico .ico { width: 20px; height: 20px; }
+.cmp-day strong { display: block; }
+.cmp-day small { display: block; color: var(--muted); font-size: 0.86rem; line-height: 1.4; margin-top: 2px; }
+.cmp-label { margin: 12px 0 8px; font-weight: 650; }
+.cmp-values { margin-bottom: 8px; }
+.myth-card { padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface-2); }
+.myth-top { display: flex; justify-content: space-between; align-items: center; }
+.myth-top small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.myth-claim { margin: 12px 0; font-size: 1.12rem; font-weight: 650; line-height: 1.4; }
+.myth-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.myth-btns .btn { min-height: 52px; font-size: 1rem; font-weight: 700; }
+.myth-verdict { margin: 0 0 6px; font-size: 1.02rem; }
+.myth-card.is-ok { border-color: color-mix(in srgb, var(--pos) 55%, transparent); }
+.myth-card.is-ok .myth-verdict strong { color: var(--pos); }
+.myth-card.is-mid { border-color: color-mix(in srgb, var(--gold) 60%, transparent); }
+.myth-card.is-mid .myth-verdict strong { color: var(--gold); }
+.myth-card.is-no, .myth-card.is-danger { border-color: color-mix(in srgb, var(--neg) 55%, transparent); }
+.myth-card.is-no .myth-verdict strong, .myth-card.is-danger .myth-verdict strong { color: var(--neg); }
+.myth-card .btn.primary { margin-top: 4px; }
+.myth-end { text-align: left; }
 .wo-lazy { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgb(220 154 112 / 0.35); }
 .wo-lazy h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
 /* petit écran : le bouton devient un rond ▶, la séance garde la place pour son nom */

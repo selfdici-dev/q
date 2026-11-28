@@ -40,6 +40,11 @@ test('records de la borne d’arcade : acceptés', () => {
   assert.equal(r.ok, true);
 });
 
+test('boussole (bilans, qui tu veux devenir, vrai ou bullshit) : acceptée', () => {
+  const r = validateBackup({ ...good(), compass: { checks: { '2026-11-23': { sommeil: 2, at: '2026-11-28' } }, vision: { values: ['Liberté'], wish: 'permis' }, myths: { mewing: 'faux' } } });
+  assert.equal(r.ok, true);
+});
+
 test('ancienne sauvegarde (sans ids ni réglages) : acceptée', () => {
   const r = validateBackup({ habits: [{ id: 'a', name: 'Lire' }], days: { '2026-09-01': { habits: { a: 1 } } } });
   assert.equal(r.ok, true);
@@ -68,6 +73,8 @@ test('fichiers invalides : refusés avec une raison', () => {
     { ...good(), trades: {} },
     { ...good(), wealth: [] },
     { ...good(), games: [] },
+    { ...good(), compass: [] },
+    { ...good(), compass: 'boussole' },
   ];
   for (const data of broken) {
     const r = validateBackup(data);

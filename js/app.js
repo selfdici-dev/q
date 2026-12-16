@@ -3,11 +3,11 @@ import {
   sprintInfo, bedtimeMinutes, minutesToHHMM, sleepDuration, rollingAverage, series,
   SPRINT_COUNT, SPRINT_PASS, SPRINT_LENGTH, totalXP, levelInfo, weekNumber, weeklyBedtime, todayNotice,
   dueCards, reviewCard, increased, previous, snackTriggers, regularityGrid, bookShelves, nextAction, retireHabits,
-  sessionKcal, lastValue, DEFAULT_WEIGHT, proteinGrams, goalOf, nextTarget, logRecord, beatBy, combien, logChoices, toLog, recordKey, spokenStep, dropRecords, creatineWeek,
+  sessionKcal, minutesKcal, lastValue, DEFAULT_WEIGHT, proteinGrams, goalOf, nextTarget, logRecord, beatBy, combien, logChoices, toLog, recordKey, spokenStep, dropRecords, creatineWeek,
   recordWall, wakePlan, bedGoal, clockFr, WAKE_PLAN, kcalTarget, mealTotals, addMeal, STEP_CHOICES, nearestSteps, nbsp, XP,
 } from './logic.js';
 import {
-  DEFAULT_HABITS, DEFAULT_RULES, WORKOUTS, WEEK_PLAN, sessionOf, SNACK_TRIGGERS, FOOD_RULES, RECIPES, demoUrl, baseName,
+  DEFAULT_HABITS, DEFAULT_RULES, WORKOUTS, workoutById, WEEK_PLAN, sessionOf, SNACK_TRIGGERS, FOOD_RULES, RECIPES, demoUrl, baseName,
   DAY_PLAN, FOOD_COLORS, FOOD_TREATS, SNACKS, SNACK_TEST, TEA_TIPS, CHOCOLATE,
   WARMUP, PROTEIN_GRAMS, PROTEIN_CHIPS, FOODS, FOOD_CATS, PHASES, MILESTONES, BOOKS, APPS, HELP,
 } from './data.js';
@@ -984,7 +984,7 @@ function viewSport() {
   const lvl = state.settings.level;
   const done = state.days[today]?.workouts ?? [];
   // les séances fixes (M, P) ne changent pas avec le niveau : leur ressenti ne compte pas
-  const recent = state.feels.filter((f) => !WORKOUTS.find((w) => w.id === f.id)?.fixed).slice(-2);
+  const recent = state.feels.filter((f) => !workoutById(f.id)?.fixed).slice(-2);
   const suggestUp = lvl < 3 && recent.length === 2 && recent.every((f) => f.v === 'facile');
   const suggestDown = lvl > 1 && recent.length === 2 && recent.every((f) => f.v === 'dur');
   const dayNames = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -1003,7 +1003,7 @@ function viewSport() {
     ${fold('c-goal', icon('target'), 'Ton objectif', 'Pourquoi ces séances', '<span></span>', goalBody())}
     ${fold('c-wo', icon('dumbbell'), 'Les 5 séances', 'Exercices et semaine type', `<span class="pill">Niv. ${lvl}</span>`, `
       <div class="week">${[1, 2, 3, 4, 5, 6, 0].map((dow, i) => `<div class="wk-${WEEK_PLAN[dow]} ${i === todayDow ? 'today' : ''}"><small>${dayNames[i]}</small><b>${WEEK_PLAN[dow]}</b></div>`).join('')}</div>
-      <p class="hint">B = pectoraux, dos, épaules et bras, le mardi, le jeudi et le samedi : chaque muscle a 48 h pour récupérer. A = abdos et tronc, le lundi et le vendredi : deux séances suffisent, c’est la sèche qui montre les abdos. C = cardio boxe, le mercredi (et en plus quand tu veux). P = tractions au parc, quand tu auras une barre, à la place d’une C. M = mobilité et posture, le dimanche (repos). Échauffement inclus dans A, B et C. Les jours sans envie, M suffit à valider « Bouger ».</p>
+      <p class="hint">B = pectoraux, dos, épaules et bras, le mardi, le jeudi et le samedi : chaque muscle a 48 h pour récupérer. A = abdos et tronc, le lundi et le vendredi : deux séances suffisent, c’est la sèche qui montre les abdos. M = mobilité et posture, le mercredi et le dimanche (repos). Échauffement inclus dans A et B. Les jours sans envie, M suffit à valider « Bouger ».</p>
       <div class="row">${[1, 2, 3].map((n) => `<button class="seg ${lvl === n ? 'on' : ''}" data-act="level" data-lvl="${n}" aria-pressed="${lvl === n}">Niveau ${n}</button>`).join('')}</div>
       <p class="hint">À la fin de chaque séance, dis si c’était facile, correct ou dur : l’appli te propose de monter ou de descendre. Niveau 1 = 2 tours, efforts plus courts.</p>
       ${WORKOUTS.map((w) => {
@@ -1027,8 +1027,7 @@ function viewSport() {
       <ul class="tight">
         <li>Douleur vive ou articulaire : arrête l’exercice. Une brûlure musculaire, c’est normal.</li>
         <li>Si la technique se dégrade, mets-toi en version genoux ou arrête la série. La qualité passe avant la durée.</li>
-        <li>Aucun exercice ne fait fondre la graisse d’une zone précise : le ventre, la taille et la mâchoire se dessinent quand le gras baisse partout (assiette, pas, séance C). Les jambes travaillent dans la C (fentes arrière) et en marchant.</li>
-        <li>Au parc : une barre sèche et solide. En bas d’une traction, ne te laisse jamais tomber bras tendus : descends en contrôlant.</li>
+        <li>Aucun exercice ne fait fondre la graisse d’une zone précise : le ventre, la taille et la mâchoire se dessinent quand le gras baisse partout (assiette, pas, séances). Les jambes travaillent surtout en marchant.</li>
         <li>Élastiques : regarde-les avant chaque séance (une fissure ou une entaille : à la poubelle). En chaussures, pieds bien à plat dessus, et jamais le visage dans l’axe de l’élastique tendu.</li>
         <li>Chaque exercice a un lien « démo vidéo ». Regarde-le avant ta première séance, pas pendant.</li>
       </ul>`)}
@@ -1308,7 +1307,13 @@ function bodyCard() {
 
 function deficitCard() {
   const today = todayKey();
-  const kcalOf = (id) => { const w = WORKOUTS.find((x) => x.id === id); return w ? workoutKcal(w) : 0; };
+  // une séance retirée (C, P) de tes jours passés : estimée sur sa durée
+  const kcalOf = (id) => {
+    const w = workoutById(id);
+    if (!w) return 0;
+    if (!w.exercises) return minutesKcal(w.minutes, w.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT);
+    return workoutKcal(w);
+  };
   const s = deficitSummary(state, today, kcalOf);
   const kg = (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const word = (n) => (n >= 0 ? `≈ ${fmtInt(n)} kcal de déficit` : `≈ ${fmtInt(-n)} kcal au-dessus`);
@@ -1376,16 +1381,15 @@ function viewFood() {
 
 function goalBody() {
   const points = [
-    ['C', 'Sec avant tout.', 'Abdos et mâchoire se voient quand le taux de gras baisse : protéines, zéro grignotage, 8 000 pas, séance C. C’est l’assiette qui fait le plus gros du travail.'],
+    ['', 'Sec avant tout.', 'Abdos et mâchoire se voient quand le taux de gras baisse : protéines, zéro grignotage, 8 000 pas. C’est l’assiette qui fait le plus gros du travail.'],
     ['A', 'Abdos dessinés.', 'Crunch vélo et roue ×2 (les deux en tête des mesures), crunch inversé pour le V du bas du ventre, Russian twist pieds décollés pour les obliques, planches latérales (main sous le torse) et hollow body pour une taille fine. Deux tours durs valent mieux que trois tours mous.'],
     ['B', 'Calisthénie : pectoraux, dos en V et bras.', 'Ton corps est l’outil : pompes sur parallettes, pike, diamant et L-sit, plus 2 tirages, un curl et des élévations latérales à l’élastique pour le dos en V, des épaules un peu plus larges et des bras dessinés. De la force sans gonfler, chaque série finie dure. Les veines se voient quand le gras baisse : c’est l’assiette qui les fait sortir. Rien pour les trapèzes, qui tassent le cou.'],
-    ['P', 'Tractions au parc.', 'Une barre de street workout pendant ta marche, à la place d’une C. Tractions par étapes (négatives, élastique, puis vraies), australiennes pour le milieu du dos, relevés de genoux pour le bas du ventre, suspension pour la poigne et les avant-bras. 10 tractions propres, c’est solide ; 15 à 20, c’est très fort.'],
     ['M', 'Grand et droit.', 'Bassin droit (fentes basses, pont fessier), dos fort et épaules ouvertes (superman, tirage superman, écarté et passage d’épaules à l’élastique, étirement des pectoraux debout), tête reculée (chin tucks) : on gagne visuellement quelques centimètres et une démarche plus sûre.'],
     ['M', 'Mâchoire nette.', 'Tête droite et visage sec, sans grossir le cou. L’os ne change pas à l’âge adulte : ce qui la révèle, c’est surtout un visage sec et une tête bien placée. Évite le chewing-gum dur, mauvais pour l’articulation.'],
-    ['C', 'Les calories, à leur juste place.', 'Une séance brûle 55 à 100 kcal (la C boxe en tête), à peu près une banane. Elle donne la forme ; le gras part surtout grâce à l’assiette et aux pas (10 000 pas ≈ 250 kcal).'],
+    ['', 'Les calories, à leur juste place.', 'Une séance brûle 55 à 100 kcal, à peu près une banane. Elle donne la forme ; le gras part surtout grâce à l’assiette et aux pas (10 000 pas ≈ 250 kcal).'],
   ];
   return `<p class="muted">Pas trapu, pas massif : un corps athlétique et léger, une posture droite, des abdos et une mâchoire visibles.</p>
-    <ul class="goal-list">${points.map(([id, title, text]) => `<li><span class="wo-badge wo-${id}">${id}</span><div><strong>${title}</strong> ${text}</div></li>`).join('')}</ul>`;
+    <ul class="goal-list">${points.map(([id, title, text]) => `<li><span class="wo-badge${id ? ` wo-${id}` : ''}">${id || '•'}</span><div><strong>${title}</strong> ${text}</div></li>`).join('')}</ul>`;
 }
 
 // Objectifs qui montent : pendant l'effort, l'objectif est ton record + 1.

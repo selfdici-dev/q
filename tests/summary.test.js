@@ -64,7 +64,7 @@ test('bilan de la semaine : sprint terminé, moyennes et réponses du bilan', ()
   assert.equal(lines[0], 'Mon bilan Cap · sprint 1/12, du jeu. 1 oct. au mer. 7 oct.');
   assert.equal(lines[1], 'Jours validés : 5/7 · sprint réussi ✓');
   assert.equal(lines[2], 'Habitudes : Lire 5/7 · Bouger 5/7');
-  assert.equal(lines[3], 'Séances : 2 sur 6 prévues (A, B) + 2 mobilité');
+  assert.equal(lines[3], 'Séances : 2 sur 5 prévues (A, B) + 2 mobilité');
   assert.equal(lines[4], 'Focus : 3 sessions de 25 min');
   assert.equal(lines[5], 'Protéines : 21 g/jour en moyenne · objectif (120 g) atteint 0 jour sur 7');
   assert.equal(lines[6], 'Grignotages : 3 · déclencheur n° 1 : Ennui (2 fois) · 2 envies résistées');

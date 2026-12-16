@@ -27,7 +27,7 @@ test('la salle se dessine en entier, avec ses postes et la séance affichée', (
     assert.ok(refsOk(svg), 'couleur introuvable');
     assert.match(svg, /SÉANCE B/);
     assert.match(svg, /class="hub-screen"/);
-    assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 5);
+    assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 3);
     if (!animate) assert.doesNotMatch(svg, /<animate/, 'ça bouge alors qu’on réduit les animations');
   }
   // un seul décor : la salle, même si un ancien choix est encore enregistré

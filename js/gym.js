@@ -1,13 +1,13 @@
 // La salle de l'onglet Salle, en maquette vue de dessus, façon jeu vidéo :
 // une pièce en biais (isométrique) habillée de son décor (decors.js : murs
-// sombres, écran qui affiche la séance choisie) et une plateforme par séance, chacune avec son matériel et son perso (un
-// personnage de jeu vidéo, heroes.js) : P à la barre de traction, C au sac de
-// boxe, M sur son tapis de yoga, A sur son tapis avec la roue, B sur ses
+// sombres, écran qui affiche la séance choisie) et une plateforme par séance,
+// chacune avec son matériel et son perso (un personnage de jeu vidéo,
+// heroes.js) : M sur son tapis de yoga, A sur son tapis avec la roue, B sur ses
 // parallettes. Tous s'entraînent (la salle vit) ; le poste choisi s'allume
 // (contour qui pulse, faisceau de lumière, poussières qui montent).
 // Logique pure : une chaîne SVG et les zones à toucher, testées par
 // tests/gym.test.js.
-import { figureFor, figureSVG, focusFor, solve, barAt, VIEW } from './figures.js';
+import { figureFor, figureSVG, focusFor, VIEW } from './figures.js';
 import { WORKOUTS } from './data.js';
 import { HUB, HW, P, r1, pts, poly, flat, box } from './iso.js';
 import { decorArt } from './decors.js';
@@ -20,17 +20,15 @@ export { HUB };
 // s'y pose). L'appli l'affiche à la largeur de l'écran.
 export const HUB_VIEW = { x: 0, y: 0, w: HUB.w, h: 452 };
 // couleurs des séances sur le fond sombre de la salle
-export const COLORS = { A: '#9fd08f', B: '#7cc4e4', C: '#e98a6b', M: '#c3a3e0', P: '#e7c76b' };
+export const COLORS = { A: '#9fd08f', B: '#7cc4e4', M: '#c3a3e0' };
 
 // Postes : séance, exercice montré, coin (X, Y) de la plateforme (S × S
-// dalles, PH de haut), échelle du bonhomme. Au fond P, au milieu M, A et C,
-// devant B.
+// dalles, PH de haut), échelle du bonhomme. M à gauche, A au milieu, B devant
+// (les séances C et P, et leurs postes, sont retirées).
 const S = 2.3, PH = 0.14;
 export const STATIONS = [
-  { id: 'P', ex: 'Tractions (selon ton niveau)', X: 0.4, Y: 0.4, s: 1.04 },
   { id: 'M', ex: 'Fente basse (droite)', X: 0.4, Y: 4.3, s: 1.06 },
   { id: 'A', ex: 'Crunch vélo', X: 2.35, Y: 2.35, s: 1.04 },
-  { id: 'C', ex: 'Shadow boxing', X: 4.3, Y: 0.4, s: 1.06 },
   { id: 'B', ex: 'Pompes (sur parallettes)', X: 4.4, Y: 4.4, s: 1.04 },
 ];
 const center = (st) => [st.X + S / 2, st.Y + S / 2];
@@ -55,13 +53,12 @@ function place(st, animate) {
 // ligne du sol, le haut du corps et le milieu des appuis (part de l'image), la
 // taille d'une unité du corps 3D. UNIT : unités de la salle par unité du corps
 // (≈ 1 dm), la même pour tous : ils ont tous la même taille, quel que soit le
-// cadrage de leur image. Les tractions ont leur barre dans l'image ; le sac de
-// boxe se pend là où vont les gants (bag, part de la largeur).
+// cadrage de leur image.
 const UNIT = 4.4;
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 export const CAST = Object.fromEntries(STATIONS.flatMap((st) => {
   const d = heroFor(st.ex)?.d;
-  return d ? [[st.id, { width: r4((d.w / d.unit) * UNIT), ground: d.ground, center: d.center, top: d.top, ...(d.reach ? { bag: d.reach } : {}) }]] : [];
+  return d ? [[st.id, { width: r4((d.w / d.unit) * UNIT), ground: d.ground, center: d.center, top: d.top }]] : [];
 }));
 export function who(st, animate) {
   const c = CAST[st.id];
@@ -109,38 +106,6 @@ export function covers(tag, badge, pad = 4) {
 }
 
 // ——— matériel ———
-// Tour de traction autour des deux bouts de la barre du bonhomme P : montants,
-// pieds, dossier, poignées de dips.
-function tower(id, p, st, floorY) {
-  const s = st.s;
-  const [[x1, y1], [x2, y2]] = barAt(solve(p.f.fig.frames[0])).map(([x, y]) => [p.tx + x * s, p.ty + y * s]);
-  const post = (x, y, f, w) => `<rect x="${r1(x - w / 2)}" y="${r1(y - 5 * s)}" width="${r1(w * 1.35)}" height="${r1(f - y + 5 * s)}" rx="${r1(w * 0.3)}" fill="url(#${id}-metal)"/>`;
-  const foot = (x, f, w) => `<rect x="${r1(x - 7 * s)}" y="${r1(f - w)}" width="${r1(14 * s)}" height="${r1(w)}" rx="${r1(w / 2)}" fill="#2a2522"/>`;
-  const dip = (x, y, dir) => `<rect x="${r1(dir > 0 ? x : x - 7 * s)}" y="${r1(y)}" width="${r1(7 * s)}" height="${r1(1.6 * s)}" rx="${r1(0.8 * s)}" fill="url(#${id}-metalh)"/>`;
-  const back = floorY - 5 * s;
-  return `<g class="hub-tower">${post(x2, y2, back, 2.6 * s)}${foot(x2, back, 1.6 * s)}`
-    + `<rect x="${r1(Math.min(x1, x2) + 2 * s)}" y="${r1(y2 + 22 * s)}" width="${r1(Math.abs(x1 - x2) - 4 * s)}" height="${r1(14 * s)}" rx="${r1(2 * s)}" fill="url(#${id}-pad)" opacity="0.9"/>`
-    + `${dip(x2, y2 + 38 * s, -1)}${post(x1, y1, floorY, 3 * s)}${foot(x1, floorY, 1.8 * s)}${dip(x1, y1 + 38 * s, 1)}</g>`;
-}
-
-// Sac de boxe pendu à une potence fixée au mur, devant les poings du
-// personnage C (son dessin) ou de son bonhomme.
-function bag(id, p, st, pers) {
-  const s = st.s;
-  const c = CAST.C;
-  const w = r1(13 * s);
-  const body = pers && [pers.ty + c.top * pers.h, (c.ground - c.top) * pers.h]; // haut du corps, sa hauteur
-  const cx = r1(pers ? pers.tx + (c.bag ?? 0.9) * pers.w + w * 0.38 : p.tx + 93 * s);
-  const top = r1(pers ? body[0] + 0.08 * body[1] : p.ty + 13 * s);
-  const bottom = r1(pers ? body[0] + 0.6 * body[1] : p.ty + 52 * s);
-  const ceil = r1(P(7.4, 0.2, HW)[1] + 6);
-  const band = (y) => `<rect x="${r1(cx - w / 2)}" y="${r1(y)}" width="${w}" height="${r1(w * 0.12)}" fill="#c98059" fill-opacity="0.9"/>`;
-  return `<g class="hub-bag"><path d="M${r1(cx - w * 1.4)} ${ceil}H${r1(cx + w * 0.3)}" stroke="#3a3532" stroke-width="${r1(w * 0.22)}" stroke-linecap="round"/>`
-    + `<path d="M${cx} ${ceil}V${r1(top - w * 0.4)}L${r1(cx - w * 0.38)} ${top}M${cx} ${r1(top - w * 0.4)}L${r1(cx + w * 0.38)} ${top}" stroke="#8a7a6b" stroke-width="${r1(w * 0.07)}" fill="none"/>`
-    + `<rect x="${r1(cx - w / 2)}" y="${top}" width="${w}" height="${r1(bottom - top)}" rx="${r1(w * 0.42)}" fill="url(#${id}-bag)"/>`
-    + `${band(top + (bottom - top) * 0.12)}${band(bottom - (bottom - top) * 0.2)}</g>`;
-}
-
 // Porte-élastiques : un montant et tes 4 élastiques (noir, violet, vert, orange).
 function bands(x, y, s) {
   const loops = ['#1b1a1a', '#6d4bb3', '#4f8a43', '#e07a2e'].map((c, i) => {
@@ -186,14 +151,11 @@ export function hubSVG({ pick = 'A', animate = true, id = 'hub', phase = 'jour' 
     const edge = `<path class="hub-edge" d="M${pts([P(st.X + 0.08, st.Y + 0.08, PH), P(st.X + S - 0.08, st.Y + 0.08, PH), P(st.X + S - 0.08, st.Y + S - 0.08, PH), P(st.X + 0.08, st.Y + S - 0.08, PH)])}Z" fill="none" stroke="${col}" stroke-width="${on ? 1.6 : 0.8}" stroke-opacity="${on ? 1 : 0.5}"${on ? ` filter="url(#${u('glow')})"` : ''}>${pulse}</path>`;
     const plat = `<g class="hub-plat">${box(st.X, st.Y, 0, S, S, PH, art.plat)}${edge}</g>`;
     const gear = {
-      P: () => (pers ? '' : tower(id, p, st, P(cx, cy, PH)[1])), // le dessin a sa barre
       M: () => flat(cx - 0.9, cy - 0.45, PH + 0.01, 1.8, 0.9, '#7f9f78'),
       A: () => flat(cx - 0.95, cy - 0.5, PH + 0.01, 1.9, 1.0, '#3a3330', ' stroke="#c98059" stroke-width="0.6"'),
-      C: () => bag(id, p, st, pers),
       B: () => flat(cx - 0.9, cy - 0.55, PH + 0.01, 1.8, 1.1, `url(#${u('wood')})`),
     }[st.id]();
     const after = {
-      P: '', C: '',
       M: plant(id, ...P(st.X + 0.3, st.Y + 2.0, PH), 1.1),
       A: wheel(...P(st.X + 1.95, st.Y + 1.7, PH)),
       B: bands(...P(st.X + 2.1, st.Y + 0.25, PH), 0.9),
@@ -213,10 +175,6 @@ export function hubSVG({ pick = 'A', animate = true, id = 'hub', phase = 'jour' 
   return `<svg class="hub-scene" viewBox="${HUB_VIEW.x} ${HUB_VIEW.y} ${HUB_VIEW.w} ${HUB_VIEW.h}" aria-hidden="true"><defs>${art.defs}
 <linearGradient id="${u('wood')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5f3e"/><stop offset="1" stop-color="#5e3d26"/></linearGradient>
 <linearGradient id="${u('beam')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity="0.02"/><stop offset="0.7" stop-color="${c2}" stop-opacity="0.12"/><stop offset="1" stop-color="${c2}" stop-opacity="0.3"/></linearGradient>
-<linearGradient id="${u('metal')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d1a18"/><stop offset="0.45" stop-color="#5a524c"/><stop offset="1" stop-color="#211d1b"/></linearGradient>
-<linearGradient id="${u('metalh')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a615a"/><stop offset="1" stop-color="#26211f"/></linearGradient>
-<linearGradient id="${u('bag')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c120c"/><stop offset="0.38" stop-color="#6b4430"/><stop offset="1" stop-color="#20140e"/></linearGradient>
-<linearGradient id="${u('pad')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3330"/><stop offset="1" stop-color="#1c1816"/></linearGradient>
 <radialGradient id="${u('leaf')}" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#7fae6b"/><stop offset="1" stop-color="#2f5a2c"/></radialGradient>
 <radialGradient id="${u('vig')}" cx="0.5" cy="0.42" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${art.vig}"/></radialGradient>
 <filter id="${u('glow')}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>

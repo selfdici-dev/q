@@ -2,7 +2,7 @@
 // chaîne, ton niveau, tes routines et les saisons. Recalculés depuis
 // tes données ; ceux déjà annoncés (settings.trophiesSeen) restent gagnés,
 // même si une chaîne casse ensuite. Logique pure, testée par tests/trophies.test.js.
-// Les trophées retirés (retired : ceux des jeux et des décors, enlevés de Cap) ne se
+// Les trophées retirés (retired : ceux des jeux, des décors et de la séance C, enlevés de Cap) ne se
 // gagnent plus et ne s'affichent plus ; ceux déjà gagnés comptent encore
 // pour les accessoires de ton double (outfit.js).
 import { chain, levelInfo, totalXP } from './logic.js';
@@ -17,7 +17,7 @@ export const TROPHIES = [
   T('s10', 'Séances', 'dumbbell', 'Habitué', '10 séances', 'bronze', 'workouts', 10),
   T('s30', 'Séances', 'dumbbell', 'Pilier de la salle', '30 séances', 'argent', 'workouts', 30),
   T('s100', 'Séances', 'dumbbell', 'Centurion', '100 séances', 'or', 'workouts', 100),
-  T('c10', 'Séances', 'target', 'Boxeur', '10 séances C (cardio boxe)', 'argent', 'boxe', 10),
+  R('c10', 'Séances', 'target', 'Boxeur', '10 séances C (cardio boxe)', 'argent', 'boxe', 10), // la C est retirée
   T('ch3', 'Chaîne', 'flame', 'Lancé', '3 jours de chaîne', 'bronze', 'chain', 3),
   T('ch7', 'Chaîne', 'flame', 'Une semaine', '7 jours de chaîne', 'argent', 'chain', 7),
   T('ch30', 'Chaîne', 'flame', 'Un mois entier', '30 jours de chaîne', 'or', 'chain', 30),
@@ -52,14 +52,14 @@ export const TROPHIES = [
 
 const fmt = (n) => Number(n).toLocaleString('fr-FR');
 const UNIT = {
-  workouts: 'séances', boxe: 'séances C', chain: 'jours de chaîne', routines: 'matins', soirs: 'soirs',
+  workouts: 'séances', chain: 'jours de chaîne', routines: 'matins', soirs: 'soirs',
   ...Object.fromEntries(SEASONS.map((s) => [s.id, 'séances pendant la saison'])),
 };
 const LEVELS = new Set(['level']);
 
 // Tes chiffres pour les trophées, recalculés depuis tes données : séances
 // faites (sans M, chacune une fois par jour), niveau, matins et soirs avec ta
-// routine, jours avec une séance C (cardio boxe), ta chaîne du jour, et tes
+// routine, ta chaîne du jour, et tes
 // séances pendant chaque saison.
 export function trophyStats(state, today) {
   const days = Object.values(state.days ?? {});
@@ -68,7 +68,6 @@ export function trophyStats(state, today) {
     level: levelInfo(totalXP(state)).level,
     routines: days.filter((d) => routineStatus(d.routine, 'matin').complete).length,
     soirs: days.filter((d) => routineStatus(d.routine, 'soir').complete).length,
-    boxe: days.filter((d) => (d.workouts ?? []).includes('C')).length,
     chain: state.settings?.startDate ? chain(state, today).count : 0,
     ...seasonWorkouts(state.days), // séances pendant Halloween, Noël… (la meilleure année)
   };

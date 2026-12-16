@@ -52,7 +52,8 @@ L'utilisateur est débutant : explique simplement, en français.
 1. **Ne pas réécrire l'appli** : modifications ciblées, dans le style existant.
 2. **Ne pas changer la structure des données** (objet `state` dans
    `localStorage['cap-v1']`) : pas de champ renommé, déplacé ou supprimé.
-   Les IDs de séances (`A`, `B`, `C`, `M`) et d'habitudes sont stockés : ne pas les changer.
+   Les IDs de séances (`A`, `B`, `M` ; `C` et `P`, retirées, restent dans l'historique : `RETIRED`
+   et `workoutById` de `js/data.js`) et d'habitudes sont stockés : ne pas les changer.
 3. **Un test pour chaque nouvelle logique** : la mettre dans un module sans DOM
    et la tester dans `tests/`.
 4. **`npm test` après chaque étape**, tout doit passer.

@@ -13,7 +13,7 @@ test('ta salle en maquette : un poste par séance, chacun avec son personnage, s
     assert.ok(heroFor(st.ex) && CAST[st.id], `perso manquant : ${st.ex}`);
   }
   // tous à la même échelle : un perso debout fait entre 70 et 95 de haut
-  for (const id of ['M', 'C']) {
+  for (const id of ['M']) {
     const c = CAST[id];
     const h = heroFor(STATIONS.find((st) => st.id === id).ex).d.h * (c.width / heroFor(STATIONS.find((st) => st.id === id).ex).d.w) * (c.ground - c.top);
     assert.ok(h > 50 && h < 95, `${id} : ${h}`);
@@ -21,13 +21,15 @@ test('ta salle en maquette : un poste par séance, chacun avec son personnage, s
   const svg = hubSVG({ pick: 'B' });
   assert.match(svg, new RegExp(`^<svg class="hub-scene" viewBox="${HUB_VIEW.x} ${HUB_VIEW.y} ${HUB_VIEW.w} ${HUB_VIEW.h}" aria-hidden="true">`));
   assert.ok(HUB_VIEW.w === HUB.w && HUB_VIEW.h <= HUB.h);
-  for (const id of ['P', 'M', 'C', 'A', 'B']) assert.match(svg, new RegExp(`class="hub-st st-${id} wo-${id}`), id);
-  // le décor (logo, écran, bandes LED) et le matériel : sac de boxe (C), plante du coin
-  // yoga (M), roue (A), élastiques (B) ; la barre de traction et les parallettes sont dans les dessins
-  for (const part of ['hub-logo', 'hub-screen', 'hub-led', 'hub-bag', 'hub-plant', 'hub-wheel', 'hub-bands']) assert.match(svg, new RegExp(part), part);
-  assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 5);
+  for (const id of ['M', 'A', 'B']) assert.match(svg, new RegExp(`class="hub-st st-${id} wo-${id}`), id);
+  // plus de postes C ni P (séances retirées)
+  assert.doesNotMatch(svg, /st-C|st-P|hub-bag|hub-tower/);
+  // le décor (logo, écran, bandes LED) et le matériel : plante du coin yoga (M),
+  // roue (A), élastiques (B) ; les parallettes sont dans le dessin
+  for (const part of ['hub-logo', 'hub-screen', 'hub-led', 'hub-plant', 'hub-wheel', 'hub-bands']) assert.match(svg, new RegExp(part), part);
+  assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 3);
   // les personnages : leurs images (img/jeu), un groupe par poste
-  assert.equal((svg.match(/<g class="hub-who" transform=/g) ?? []).length, 5);
+  assert.equal((svg.match(/<g class="hub-who" transform=/g) ?? []).length, 3);
   for (const [, src] of svg.matchAll(/<image href="([^"]+)"/g)) assert.match(src, /^img\/jeu\/[\w-]+-\d\.webp$/);
   // les pieds sur leur plateforme : le bas du personnage tombe sur le milieu de la plateforme
   for (const { id, box: [, y, , h] } of hubLayout()) assert.ok(y + h > 100 && y + h < HUB_VIEW.h, id);
@@ -35,21 +37,21 @@ test('ta salle en maquette : un poste par séance, chacun avec son personnage, s
 
 test('ta salle : tous les persos s’entraînent, le poste choisi s’allume, et rien ne bouge si on réduit les animations', () => {
   const moving = (svg) => [...svg.matchAll(/<g class="hub-st st-(\w)[^"]*">(.*?)(?=<g class="hub-st|<g class="hub-light|<\/svg>)/gs)].filter(([, , g]) => /<animate/.test(g)).map(([, id]) => id).sort();
-  assert.deepEqual(moving(hubSVG({ pick: 'C' })), ['A', 'B', 'C', 'M', 'P']);
+  assert.deepEqual(moving(hubSVG({ pick: 'M' })), ['A', 'B', 'M']);
   assert.deepEqual(moving(hubSVG({ pick: 'A', animate: false })), []);
   // seul le poste choisi a son contour qui pulse
   const pulses = (svg) => (svg.match(/attributeName="stroke-opacity"/g) ?? []).length;
-  assert.equal(pulses(hubSVG({ pick: 'C' })), 1);
+  assert.equal(pulses(hubSVG({ pick: 'M' })), 1);
   assert.match(hubSVG({ pick: 'M' }), /class="hub-st st-M wo-M on"/);
   // l'écran au mur affiche la séance choisie ; le faisceau tombe sur son poste
-  assert.match(hubSVG({ pick: 'C' }), /SÉANCE C/);
-  assert.match(hubSVG({ pick: 'C' }), /class="hub-beam"/);
-  assert.doesNotMatch(hubSVG({ pick: 'C', animate: false }), /<animate/);
+  assert.match(hubSVG({ pick: 'M' }), /SÉANCE M/);
+  assert.match(hubSVG({ pick: 'M' }), /class="hub-beam"/);
+  assert.doesNotMatch(hubSVG({ pick: 'M', animate: false }), /<animate/);
 });
 
 test('ta salle : zones à toucher dans le décor, sans se chevaucher, assez grandes pour un doigt', () => {
   const zones = hubLayout();
-  assert.equal(zones.length, 5);
+  assert.equal(zones.length, 3);
   const grow = ([x, y, w, h]) => [x - 6, y - 6, w + 12, h + 12]; // comme dans l'appli
   for (const { id, box } of zones) {
     const [x, y, w, h] = grow(box);

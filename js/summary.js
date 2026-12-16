@@ -5,7 +5,7 @@ import {
   sleepDuration, bedtimeMinutes, minutesToHHMM, SPRINT_LENGTH, SPRINT_PASS, SPRINT_COUNT, proteinGrams, mealTotals, kcalTarget,
   wakePlan, bedGoal,
 } from './logic.js';
-import { WORKOUTS, WEEK_PLAN, PROTEIN_GRAMS } from './data.js';
+import { workoutById, WEEK_PLAN, PROTEIN_GRAMS } from './data.js';
 import { routineStatus } from './routines.js';
 
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -13,7 +13,7 @@ const num = (v) => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 1 
 const hours = (mins) => `${Math.floor(mins / 60)} h ${String(Math.round(mins % 60)).padStart(2, '0')}`;
 const dateLabel = (key, opts) => fromKey(key).toLocaleDateString('fr-FR', opts);
 const habitName = (state, id) => state.habits.find((h) => h.id === id)?.name ?? id;
-const workoutName = (id) => WORKOUTS.find((w) => w.id === id)?.name ?? id;
+const workoutName = (id) => workoutById(id)?.name ?? id;
 const dayIds = (state, d) => d.ids ?? state.habits.map((h) => h.id);
 
 // Réveil progressif lancé : où il en est ce jour-là (rien sinon).

@@ -387,6 +387,12 @@ export function sessionKcal(steps, met, kg = DEFAULT_WEIGHT) {
   return Math.round(kcal / 5) * 5;
 }
 
+// Le même calcul pour une séance dont on ne connaît que la durée (une séance
+// retirée de tes jours passés, data.js : RETIRED), sans compter les pauses à part.
+export function minutesKcal(minutes, met, kg = DEFAULT_WEIGHT) {
+  return Math.round(((Number(minutes) || 0) * met * 3.5 * kg) / 200 / 5) * 5;
+}
+
 // ---------- Points (XP) et niveaux ----------
 // L'XP est recalculée à partir des données, jamais stockée : impossible de la
 // compter deux fois, et elle suit automatiquement les corrections.

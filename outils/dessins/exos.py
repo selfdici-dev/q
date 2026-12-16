@@ -992,26 +992,7 @@ add('Curl biceps à l’élastique', 'curl', curl, [dict(c=v) for v in np.linspa
 add('Élévations latérales à l’élastique', 'elevations-laterales', lambda P, p: lateral(P, p['t']), [dict(t=v) for v in np.linspace(0, 1, 5)], pp(5))
 add('L-sit', 'l-sit', lsit, [dict(l=0, g=0), dict(l=0.5, g=0), dict(l=1, g=0), dict(l=1, g=0.5), dict(l=1, g=1)],
     [[0, 1, 2], [2, 3, 4], [4, 3, 2], [2, 1, 0]])
-# C
-add('Shadow boxing', 'shadow-boxing', boxe, [dict(j=0, c=0), dict(j=0.5, c=0), dict(j=1, c=0), dict(j=0, c=0.5), dict(j=0, c=1)],
-    [[0, 1, 2], [2, 1, 0], [0, 3, 4], [4, 3, 0]])
-alias('Shadow boxing rapide', 'Shadow boxing', [[0, 1, 2], [2, 1, 0, 3, 4], [4, 3, 0]])      # garde, direct, direct arrière
-add('Burpees sans saut', 'burpees', burpee, [dict(ph=i) for i in range(10)],
-    [[0, 9, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 1], [1, 9, 0]])
-add('Shadow boxing (esquives et crochets)', 'esquives-crochets', esquive,
-    [dict(e=0, k=0), dict(e=-1, k=0), dict(e=-0.4, k=-1), dict(e=1, k=0), dict(e=0.4, k=1), dict(e=-0.5, k=0), dict(e=0.5, k=0)],
-    [[0, 5, 1], [1, 2], [2, 0], [0, 6, 3], [3, 4], [4, 0]])
-add('Mountain climbers rapides', 'mountain-climbers', climbers,
-    [dict(kL=0, kR=0), dict(kL=0, kR=0.5), dict(kL=0, kR=1), dict(kL=0.5, kR=0), dict(kL=1, kR=0)],
-    [[0, 1], [1, 2], [2, 1], [1, 0], [0, 3], [3, 4], [4, 3], [3, 0]])
-add('Fentes arrière alternées', 'fentes-arriere', fente_arriere,
-    [dict(b=0, side='R'), dict(b=0.35, side='R', lift=0.6), dict(b=1, side='R'), dict(b=0.35, side='L', lift=0.6), dict(b=1, side='L')],
-    [[0, 1], [1, 2], [2, 1], [1, 0], [0, 3], [3, 4], [4, 3], [3, 0]])
-# P
-add('Suspension à la barre', 'suspension', lambda P, p: hang(P, k=p['k']), [dict(k=0), dict(k=0.5), dict(k=1)], pp(3))
-add('Tractions', 'tractions', lambda P, p: hang(P, pull=p['q'], focus=('lats', 'biceps')), [dict(q=v) for v in np.linspace(0, 1, 5)], pp(5))
-add('Tractions australiennes', 'tractions-australiennes', australian, [dict(q=v) for v in np.linspace(0, 1, 5)], pp(5))
-add('Relevés de genoux suspendu', 'releves-genoux', lambda P, p: hang(P, knees=p['g'], focus=('abs', 'hipflex', 'forearms')), [dict(g=v) for v in np.linspace(0, 1, 5)], pp(5))
+# (C et P : retirées en décembre 2026, leurs dessins aussi)
 # échauffement
 add('Chat-vache', 'chat-vache', chat_vache, [dict(v=v) for v in (1, 0, -1)], pp(3))      # chat, puis vache
 add('Montées de genoux lentes', 'montees-genoux', montees, [dict(r=v) for v in (1, 0.5, 0, -0.5, -1)],

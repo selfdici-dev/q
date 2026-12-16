@@ -53,7 +53,7 @@ test('trophées : les chiffres viennent de tes données (chaîne, décors)', () 
 
 test('trophées des jeux retirés : plus à gagner, mais ceux déjà gagnés restent (et comptent pour ton double)', () => {
   const retired = TROPHIES.filter((t) => t.retired);
-  assert.ok(retired.length >= 18 && retired.every((t) => ['Jeux', 'Décors'].includes(t.group)));
+  assert.ok(retired.length >= 18 && retired.every((t) => ['Jeux', 'Décors', 'Séances'].includes(t.group)));
   // même avec de vieux records, ils ne se gagnent plus
   const stats = { blocs: 9999, echo: 50, echecsCoriace: 3, decors: 30 };
   assert.ok(trophyStatus(stats).filter((t) => t.retired).every((t) => !t.earned));

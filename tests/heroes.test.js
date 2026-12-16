@@ -38,16 +38,16 @@ test('persos de la Salle : un par poste, ses images, au rythme de son bonhomme',
     assert.ok(d.unit > 5 && d.unit < 60, name);
     if (d.reach !== undefined) assert.ok(d.reach > 0.5 && d.reach <= 1, name);
   }
-  // le boxeur a ses gants (le sac se pend là où ils vont)
-  assert.ok(HEROES['Shadow boxing'].reach);
+  // le boxeur et le perso des tractions (séances C et P) sont retirés
+  assert.ok(!HEROES['Shadow boxing'] && !HEROES.Tractions);
 });
 
 test('persos de la Salle : un SVG qui joue les images en boucle, immobile si on réduit les animations', () => {
-  const svg = heroSVG('Shadow boxing');
+  const svg = heroSVG('Pompes (sur parallettes)');
   assert.match(svg, /^<svg class="fig draw" viewBox="0 0 \d+ \d+"/);
   assert.match(svg, /<animate attributeName="opacity"/);
-  for (const [, src] of svg.matchAll(/<image href="([^"]+)"/g)) assert.match(src, /^img\/jeu\/shadow-boxing-\d\.webp$/);
-  const still = heroSVG('Shadow boxing', { animate: false });
+  for (const [, src] of svg.matchAll(/<image href="([^"]+)"/g)) assert.match(src, /^img\/jeu\/pompes-parallettes-\d\.webp$/);
+  const still = heroSVG('Pompes (sur parallettes)', { animate: false });
   assert.doesNotMatch(still, /<animate/);
   assert.equal((still.match(/<image/g) ?? []).length, 1); // la pose de départ seule, sans fantôme
   // « (droite) » : le côté rendu, sans miroir

@@ -30,7 +30,7 @@ test('classeur : découvert dès sa première séance, jours comptés une fois, 
     days: {
       '2026-11-02': { workouts: ['A', 'A'] }, // refaite le même jour : un seul jour
       '2026-11-03': { workouts: ['B'] },
-      '2026-11-04': { workouts: ['A', 'M'] },
+      '2026-11-04': { workouts: ['A'] },
     },
     records: { [`${name}#1`]: { best: 14 }, [`${name}#2`]: { best: 11 }, 'Inconnu#1': { best: 99 } },
   };
@@ -41,11 +41,11 @@ test('classeur : découvert dès sa première séance, jours comptés une fois, 
   assert.equal(first.best, 14);
   // l'échauffement : fait en A et en B, donc 3 jours
   assert.equal(b.list.find((x) => x.name === 'Chat-vache').times, 3);
-  // une séance jamais faite (P) : ses exercices sont encore à découvrir
-  const p = WORKOUTS.find((w) => w.id === 'P');
-  for (const e of p.exercises) {
+  // une séance jamais faite (M) : ses exercices sont encore à découvrir
+  const m = WORKOUTS.find((w) => w.id === 'M');
+  for (const e of m.exercises) {
     const x = b.list.find((y) => y.name === baseName(e.name));
-    if (x.workouts.every((w) => w === 'P')) assert.equal(x.found, false, x.name);
+    if (x.workouts.every((w) => w === 'M')) assert.equal(x.found, false, x.name);
   }
   assert.ok(b.found > 0 && b.found < b.total);
   // données bizarres : rien de découvert, sans erreur

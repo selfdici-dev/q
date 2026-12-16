@@ -27,8 +27,9 @@ function rand(s) {
 // record : un record à battre ; total : un compteur qui doit monter de n.
 export const CHALLENGES = {
   sport: [
-    { id: 'seances', icon: 'dumbbell', n: 4, text: '4 séances cette semaine (A, B, C ou P)', count: (w) => w.filter((d) => did(d, (x) => x !== 'M')).length },
-    { id: 'boxe', icon: 'target', n: 2, text: '2 séances C (cardio boxe)', count: (w) => w.filter((d) => did(d, (x) => x === 'C')).length },
+    { id: 'seances', icon: 'dumbbell', n: 4, text: '4 séances cette semaine (A ou B)', count: (w) => w.filter((d) => did(d, (x) => x !== 'M')).length },
+    // la C est retirée : plus tiré à partir du 21 décembre 2026 (until)
+    { id: 'boxe', icon: 'target', until: TWO_CHALLENGES_FROM, n: 2, text: '2 séances C (cardio boxe)', count: (w) => w.filter((d) => did(d, (x) => x === 'C')).length },
     { id: 'bouger', icon: 'flame', n: 6, text: 'Bouger 6 jours sur 7 (M compte)', count: (w) => w.filter((d) => (d.workouts ?? []).length > 0).length },
     { id: 'mobilite', icon: 'refresh', n: 2, text: '2 séances M (mobilité et posture)', count: (w) => w.filter((d) => did(d, (x) => x === 'M')).length },
   ],
@@ -53,7 +54,7 @@ export const CHALLENGES = {
   ],
 };
 // les défis d'une famille possibles cette semaine-là
-const pool = (f, week) => CHALLENGES[f].filter((c) => !c.from || week >= c.from);
+const pool = (f, week) => CHALLENGES[f].filter((c) => (!c.from || week >= c.from) && (!c.until || week < c.until));
 const FAMILIES = ['sport', 'vie', 'arcade'];
 // les familles d'une semaine : plus d'arcade depuis le retrait des jeux
 const familiesOf = (week) => (week >= TWO_CHALLENGES_FROM ? FAMILIES.slice(0, 2) : FAMILIES);

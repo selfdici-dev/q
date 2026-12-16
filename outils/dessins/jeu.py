@@ -15,17 +15,13 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Les persos des postes (le nom de l'exercice dans js/poses.js, son slug, son look).
+# Les persos des postes (C et P retirées en décembre 2026 ; le nom de l'exercice dans js/poses.js, son slug, son look).
 # top : le haut (vêtement MakeHuman) ; hair : la coiffure ; colors : teintes (#rrggbb).
 CAST = {
-    'P': dict(name='Tractions', slug='tractions', look=dict(top='Tank_Top_01', hair='short04', colors=dict(
-        skin='#c98a5e', top='#e7b84a', shorts='#2a2630', hair='#1d130e', brows='#1d130e', shoes='#f4f1ea'))),
     'M': dict(name='Fente basse', slug='fente-basse', look=dict(top='Tank_Top_01', hair='afro01', colors=dict(
         skin='#8d5a3b', top='#a985d6', shorts='#2b2a3a', hair='#17100c', brows='#17100c', shoes='#f4f1ea'))),
     'A': dict(name='Crunch vélo', slug='crunch-velo', look=dict(top='Tank_Top_01', hair='short02', colors=dict(
         skin='#e8b48c', top='#6dbb5f', shorts='#22303a', hair='#5a3520', brows='#4a2c1a', shoes='#f4f1ea'))),
-    'C': dict(name='Shadow boxing', slug='shadow-boxing', look=dict(top='Tank_Top_01', hair='Harvey_Hawk1', gloves=True, colors=dict(
-        skin='#6e4630', top='#ef7b4f', shorts='#1f1d22', hair='#120c09', brows='#120c09', shoes='#f4f1ea', gloves='#d83a2c', cuff='#f4f1ea'))),
     'B': dict(name='Pompes (sur parallettes)', slug='pompes-parallettes', look=dict(top='Tank_Top_01', hair='short03', colors=dict(
         skin='#d79d72', top='#5aa8d8', shorts='#26232b', hair='#2a1a12', brows='#2a1a12', shoes='#f4f1ea'))),
 }

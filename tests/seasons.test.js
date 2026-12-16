@@ -103,7 +103,6 @@ test('saisons : chaque décor de saison se dessine en entier, de jour comme de n
         assert.ok(refsOk(svg), `${id} : couleur introuvable`);
         assert.match(svg, /SÉANCE B/, id);
         assert.match(svg, /class="hub-screen"/, id);
-        assert.match(svg, /class="hub-arcade"/, id);
         assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 5, id);
         if (!animate) assert.doesNotMatch(svg, /<animate/, `${id} : ça bouge alors qu’on réduit les animations`);
       }

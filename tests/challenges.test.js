@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHALLENGES, weekOf, weekChallenges, gameBase, challengeStatus, updateChallenges, challengeNews } from '../js/challenges.js';
-import { totalXP, XP, addDays } from '../js/logic.js';
+import { totalXP, XP, addDays, TWO_CHALLENGES_FROM } from '../js/logic.js';
 import { ICONS } from '../js/icons.js';
 
 const sp = (t) => t.replace(/\s/g, ' ');
@@ -14,21 +14,22 @@ test('défis : la semaine va du lundi au dimanche', () => {
   assert.equal(weekOf('2027-01-01'), '2026-12-28'); // par-dessus le nouvel an
 });
 
-test('défis : trois par semaine (sport, vie, arcade), toujours les mêmes pour une semaine, jamais deux fois de suite', () => {
+test('défis : trois par semaine (sport, vie, arcade), puis deux sans les jeux, toujours les mêmes pour une semaine, jamais deux fois de suite', () => {
   for (const f of Object.keys(CHALLENGES)) for (const c of CHALLENGES[f]) assert.ok(ICONS[c.icon], `${c.id} : icône`);
   const seen = new Set();
   let prev = null;
   for (let w = '2026-01-05', k = 0; k < 104; w = addDays(w, 7), k++) {
     const list = weekChallenges(w);
-    assert.equal(list.length, 3);
-    assert.ok(CHALLENGES.sport.includes(list[0]) && CHALLENGES.vie.includes(list[1]) && CHALLENGES.arcade.includes(list[2]), w);
+    assert.equal(list.length, w >= TWO_CHALLENGES_FROM ? 2 : 3, w);
+    assert.ok(CHALLENGES.sport.includes(list[0]) && CHALLENGES.vie.includes(list[1]), w);
+    if (list[2]) assert.ok(CHALLENGES.arcade.includes(list[2]), w);
     assert.deepEqual(weekChallenges(w), list); // même semaine, mêmes défis
     if (prev) list.forEach((c, i) => assert.notEqual(c.id, prev[i].id, `${w} : le même que la semaine d’avant`));
     list.forEach((c) => seen.add(c.id));
     prev = list;
   }
-  // en deux ans, tous les défis sortent
-  assert.equal(seen.size, Object.values(CHALLENGES).flat().length);
+  // en deux ans, tous les défis de sport et de vie sortent
+  for (const c of [...CHALLENGES.sport, ...CHALLENGES.vie]) assert.ok(seen.has(c.id), c.id);
 });
 
 test('défis : l’avancement vient de tes jours de la semaine', () => {
@@ -55,65 +56,12 @@ test('défis : l’avancement vient de tes jours de la semaine', () => {
   assert.equal(st2.left, 1);
 });
 
-test('défis : à l’arcade, on bat ses records du début de semaine', () => {
-  let w = '2026-11-02';
-  while (weekChallenges(w)[2].id !== 'serpent') w = addDays(w, 7);
-  const games = { serpent: { best: 41 } };
-  assert.equal(gameBase(games).serpent, 41);
-  let state = base({ games });
-  // lundi : la base est notée
-  const up = updateChallenges(state, w);
-  assert.equal(up[w].base.serpent, 41);
-  state = { ...state, challenges: up };
-  let c = challengeStatus(state, w).list[2];
-  assert.equal(sp(c.text), 'Bats ton record au Serpent (41 fruits)');
-  assert.equal(sp(c.label), 'À battre : 41');
-  assert.equal(c.done, false);
-  // jeudi : 44 fruits, le défi est réussi et enregistré
-  state = { ...state, games: { serpent: { best: 44 } } };
-  c = challengeStatus(state, addDays(w, 3)).list[2];
-  assert.equal(c.done, true);
-  const up2 = updateChallenges(state, addDays(w, 3));
-  assert.ok(up2[w].done.includes('serpent'));
-  assert.equal(up2[w].base.serpent, 41); // la base ne bouge pas
-  // jamais joué : un premier point suffit
-  let w2 = w;
-  while (weekChallenges(w2)[2].id !== 'serpent' || w2 === w) w2 = addDays(w2, 7);
-  const fresh = challengeStatus(base(), w2).list[2];
-  assert.equal(fresh.text, 'Mange au moins un fruit au Serpent');
-});
-
-test('défis : aux échecs, une victoire contre Cap dans la semaine (à partir du 2 novembre 2026)', () => {
-  assert.ok(!weekChallenges('2026-10-26').some((c) => c.id === 'echecs'));
-  let w = '2026-11-02';
-  while (weekChallenges(w)[2].id !== 'echecs') w = addDays(w, 7);
-  let state = base({ games: { echecs: { wins: { debutant: 2 } } } });
-  const up = updateChallenges(state, w);
-  assert.equal(up[w].base.echecs, 2); // les victoires d'avant ne comptent pas
-  state = { ...state, challenges: up };
-  let c = challengeStatus(state, w).list[2];
-  assert.equal(c.done, false);
-  assert.equal(c.label, '0 / 1');
-  state = { ...state, games: { echecs: { wins: { debutant: 2, moyen: 1 } } } };
-  c = challengeStatus(state, addDays(w, 4)).list[2];
-  assert.equal(c.done, true);
-});
-
-test('défis : 5 problèmes d’échecs du jour dans la semaine (à partir du 9 novembre 2026)', () => {
-  assert.ok(!weekChallenges('2026-11-02').some((c) => c.id === 'probleme'));
-  let w = '2026-11-09';
-  while (weekChallenges(w)[2].id !== 'probleme') w = addDays(w, 7);
-  const before = { [addDays(w, -3)]: true, [addDays(w, -2)]: true };
-  let state = base({ games: { echecs: { daily: before } } });
-  state = { ...state, challenges: updateChallenges(state, w) };
-  const days = { ...before };
-  for (let i = 0; i < 4; i++) days[addDays(w, i)] = true;
-  days[addDays(w, 4)] = 'vu'; // pas résolu : ne compte pas
-  let c = challengeStatus({ ...state, games: { echecs: { daily: days } } }, addDays(w, 4)).list[2];
-  assert.equal(c.label, '4 / 5');
-  days[addDays(w, 5)] = true;
-  c = challengeStatus({ ...state, games: { echecs: { daily: days } } }, addDays(w, 5)).list[2];
-  assert.equal(c.done, true);
+test('défis : les semaines d’avant le retrait des jeux ne changent pas', () => {
+  // la semaine du 14 décembre 2026 garde son défi d'arcade ; celle du 21, deux défis
+  assert.equal(weekChallenges('2026-12-14').length, 3);
+  assert.equal(weekChallenges('2026-12-21').length, 2);
+  // un record d'arcade de la semaine d'avant le retrait se lit toujours depuis tes données
+  assert.equal(gameBase({ serpent: { best: 41 } }).serpent, 41);
 });
 
 test('défis : réussi le reste, annoncé une fois, et l’XP suit (+ le bonus des trois)', () => {
@@ -124,6 +72,11 @@ test('défis : réussi le reste, annoncé une fois, et l’XP suit (+ le bonus d
   const three = base({ challenges: { [w]: { base: {}, done: ['a', 'b', 'c', 'c'] } } });
   assert.equal(totalXP(three) - before, 3 * XP.challenge + XP.challengeWeek);
   assert.equal(totalXP(base({ challenges: 'cassé' })), before); // données bizarres : rien
+  // sans les jeux (depuis le 21 décembre 2026) : deux défis, le bonus pour les deux
+  const two = base({ challenges: { '2026-12-21': { base: {}, done: ['a', 'b'] } } });
+  assert.equal(totalXP(two) - before, 2 * XP.challenge + XP.challengeWeek);
+  const twoBefore = base({ challenges: { '2026-12-14': { base: {}, done: ['a', 'b'] } } });
+  assert.equal(totalXP(twoBefore) - before, 2 * XP.challenge); // avant : il fallait les trois
   // un défi réussi qu'on ne t'a pas encore annoncé
   const id = weekChallenges(w)[0].id;
   const s = base({ challenges: { [w]: { base: {}, done: [id] } } });

@@ -42,7 +42,7 @@ export function clin(moment, key, vars = {}) {
 }
 
 // Fantôme, le loup blanc de Jon Snow : le soir tard et la nuit, il dort en
-// boule sur le sol de la salle, entre la borne d'arcade et les postes P, M, A.
+// boule sur le sol de la salle, contre le mur de gauche, entre les postes P, M et A.
 export const GHOST = { X: 1.78, Y: 3.62, s: 1.25, phases: ['crepuscule', 'nuit'] };
 export const ghostHere = (phase) => GHOST.phases.includes(phase);
 

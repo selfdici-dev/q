@@ -141,7 +141,7 @@ test('décors : tes chiffres viennent de tes données (séances sans M, une fois
   assert.deepEqual(decorStats({ settings: {}, habits: [], days: {} }), { workouts: 0, level: 1, blocs: 0, calc: 0, gems: 0, sudoku: 0, routines: 0, soirs: 0, boxe: 0, serpent: 0, paires: 0, code: 0, pixels: 0, briques: 0, sprint: 0, echo: 0, cap: 0 });
 });
 
-test('décors : chaque salle se dessine en entier, avec ses postes, sa borne et la séance affichée', () => {
+test('décors : chaque salle se dessine en entier, avec ses postes et la séance affichée', () => {
   for (const { id } of DECORS) {
     for (const animate of [true, false]) {
       const svg = hubSVG({ pick: 'B', id: `t-${id}`, decor: id, animate });
@@ -153,7 +153,6 @@ test('décors : chaque salle se dessine en entier, avec ses postes, sa borne et 
       assert.ok(refsOk(svg), `${id} : couleur introuvable`);
       assert.match(svg, /SÉANCE B/, id);
       assert.match(svg, /class="hub-screen"/, id);
-      assert.match(svg, /class="hub-arcade"/, id);
       assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 5, id);
       if (!animate) assert.doesNotMatch(svg, /<animate/, `${id} : ça bouge alors qu’on réduit les animations`);
     }

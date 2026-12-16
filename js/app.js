@@ -13,7 +13,6 @@ import {
 } from './data.js';
 import { ALL_LESSONS } from './finance-data.js';
 import { createMoney, DEFAULT_CALC, DEFAULT_WEALTH } from './money.js';
-import { createArcade } from './arcade.js';
 import { quoteOfDay } from './quotes.js';
 import { daySummary, weekSummary } from './summary.js';
 import {
@@ -26,7 +25,7 @@ import { figureFor, figureSVG, focusFor } from './figures.js';
 import { drawingSVG } from './drawings.js';
 import { icon } from './icons.js';
 import { roomSVG } from './room.js';
-import { hubSVG, hubLayout, arcadeZone, HUB, HUB_VIEW, covers } from './gym.js';
+import { hubSVG, hubLayout, HUB, HUB_VIEW, covers } from './gym.js';
 import { decorStats, decorStatus, decorToShow, decorThumb, newDecors } from './decors.js';
 import { ROUTINES, routineStatus, toggleRoutine, morningTime, wakeAt8 } from './routines.js';
 import { trophyStats, trophyStatus, newTrophies } from './trophies.js';
@@ -89,7 +88,7 @@ function freshState() {
     myCards: [],
     // Boussole (compass.js) : bilans de la semaine (par lundi), qui tu veux devenir, Vrai ou bullshit
     compass: { checks: {}, vision: {}, myths: {} },
-    // records de la borne d'arcade
+    // records de l'ancienne borne d'arcade (jeux retirés, données gardées)
     games: {
       blocs: { best: 0, plays: 0, lines: 0, cur: null }, calc: { best: 0, plays: 0, streak: 0 },
       cristaux: { level: 1, top: 0, best: 0, plays: 0, cur: null }, sudoku: { solved: { facile: 0, moyen: 0, difficile: 0 }, best: {}, plays: 0, cur: null },
@@ -367,16 +366,6 @@ async function keepAwake(on) {
 
 // ---------- vues ----------
 
-// La borne d'arcade de la Salle (#jeux) : treize jeux (Échecs, Blocs, Cristaux, Serpent, Casse-briques, Sprint, Calcul éclair, Paires, Code secret, Écho, Taquin, Sudoku, Pixels cachés).
-const arcade = createArcade({
-  get state() { return state; },
-  save: () => save(),
-  render: () => render(),
-  celebrate: (m) => celebrate(m),
-  reduceMotion: () => reduceMotion(),
-  today: () => todayKey(),
-});
-
 const money = createMoney({
   get state() { return state; },
   save: () => save(),
@@ -497,7 +486,7 @@ const TABS = [
 // révisions vivent dans Moi ; « Ma journée » (l'ancien onglet Jour : habitudes,
 // routines, sommeil) s'ouvre depuis la Salle, comme le minuteur de focus
 // (onglet retiré, joignable par #focus) ; leurs données sont intactes.
-const HIDDEN_TABS = { argent: 'moi', revision: 'moi', jour: 'sport', focus: 'sport', jeux: 'sport' };
+const HIDDEN_TABS = { argent: 'moi', revision: 'moi', jour: 'sport', focus: 'sport' };
 
 function currentTab() {
   const h = location.hash.slice(1) === 'bilan' ? 'moi' : location.hash.slice(1);
@@ -515,7 +504,7 @@ function render() {
     save();
   }
   const tab = currentTab();
-  const views = { jour: viewToday, focus: viewFocus, sport: viewSport, manger: viewFood, argent: viewMe, moi: viewMe, revision: viewRevision, jeux: () => arcade.view() };
+  const views = { jour: viewToday, focus: viewFocus, sport: viewSport, manger: viewFood, argent: viewMe, moi: viewMe, revision: viewRevision };
   const me = ['Moi', 'Boussole, programme, bilan, argent, livres'];
   const heads = {
     focus: ['Focus', 'Une seule chose à la fois'],
@@ -524,7 +513,6 @@ function render() {
     argent: me,
     moi: me,
     revision: ['Révisions', 'Chaque carte revient juste avant l’oubli'],
-    jeux: ['Arcade', 'Des jeux pour occuper tes mains, sans pub ni internet'],
   };
   const h = heads[tab];
   const helpKey = HELP[tab] ? tab : HIDDEN_TABS[tab] ?? tab;
@@ -573,7 +561,7 @@ function announceUnlocks() {
       state.challenges = { ...state.challenges, [week]: { ...rec, told: [...(Array.isArray(rec.told) ? rec.told : []), ...defis.fresh.map((c) => c.id)] } };
       save();
       const xp = defis.fresh.length * XP.challenge + (defis.all ? XP.challengeWeek : 0);
-      celebrate(defis.all ? `Les 3 défis de la semaine réussis\u00a0: +${xp} XP` : defis.fresh.length > 1 ? `${defis.fresh.length} défis réussis\u00a0: +${xp} XP` : `Défi réussi\u00a0: ${defis.fresh[0].text} · +${xp} XP`);
+      celebrate(defis.all ? `Les ${challengeStatus(state, todayKey()).list.length} défis de la semaine réussis\u00a0: +${xp} XP` : defis.fresh.length > 1 ? `${defis.fresh.length} défis réussis\u00a0: +${xp} XP` : `Défi réussi\u00a0: ${defis.fresh[0].text} · +${xp} XP`);
     } else if (fresh.length) {
       state.settings.decorsSeen = [...seen, ...fresh.map((d) => d.id)];
       save();
@@ -1114,11 +1102,7 @@ function gymHub(planned, done, lvl) {
       ? `<span class="hub-tag${side}"><b>${id}</b>${esc(shortName(wo))}</span>`
       : `<span class="hub-badge${id === planned && !done.includes(id) ? ' today' : ''}${done.includes(id) ? ' done' : ''}">${done.includes(id) ? '✓' : id}</span>`;
     return `<button class="hub-hit wo-${id}${on ? ' on' : ''}" style="${hitBox(x, y, bw, bh)}" data-act="gym-pick" data-id="${id}" aria-pressed="${on}" aria-label="Séance ${id} : ${esc(shortName(wo))}${id === planned ? ', celle du jour' : ''}${done.includes(id) ? ', faite aujourd’hui' : ''}">${label}</button>`;
-  }).join('') + (() => {
-    // la borne d'arcade : elle ouvre les jeux
-    const [x, y, bw, bh] = arcadeZone();
-    return `<button class="hub-hit hub-arc" style="${hitBox(x, y, bw, bh)}" data-act="arcade" aria-label="Borne d’arcade : les jeux"><span class="hub-badge arc">Jeux</span></button>`;
-  })() + (ghostHere(shownPhase) ? `<button class="hub-hit hub-ghost-hit" style="${hitBox(...ghostZone())}" data-act="fantome" aria-label="Fantôme, le loup blanc, dort dans ta salle"></button>` : '');
+  }).join('') + (ghostHere(shownPhase) ? `<button class="hub-hit hub-ghost-hit" style="${hitBox(...ghostZone())}" data-act="fantome" aria-label="Fantôme, le loup blanc, dort dans ta salle"></button>` : '');
   // la salle prend tout le haut de l'écran, à sa largeur. En haut, le HUD
   // (niveau, XP), ton double et les boutons ; en bas, la séance choisie et son
   // bouton, comme dans un jeu.
@@ -1157,12 +1141,12 @@ function dayLink(today) {
   </a>`;
 }
 
-// Les défis de la semaine : trois, leur avancement, l'XP qu'ils rapportent.
+// Les défis de la semaine : deux (trois avant le retrait des jeux), leur avancement, l'XP qu'ils rapportent.
 function challengesCard(today) {
   const st = challengeStatus(state, today);
   return `<section class="card defis">
-    <div class="card-head"><h2>${icon('target')}Défis de la semaine</h2><span class="pill ${st.won === 3 ? 'ok' : ''}">${st.won}/3</span></div>
-    <p class="hint">${st.left > 1 ? `Encore ${st.left} jours` : 'Dernier jour'} · +${XP.challenge} XP par défi, +${XP.challengeWeek} de plus pour les trois. De nouveaux défis chaque lundi.</p>
+    <div class="card-head"><h2>${icon('target')}Défis de la semaine</h2><span class="pill ${st.won === st.list.length ? 'ok' : ''}">${st.won}/${st.list.length}</span></div>
+    <p class="hint">${st.left > 1 ? `Encore ${st.left} jours` : 'Dernier jour'} · +${XP.challenge} XP par défi, +${XP.challengeWeek} de plus pour ${st.list.length === 3 ? 'les trois' : 'les deux'}. De nouveaux défis chaque lundi.</p>
     <ul class="defi-list">${st.list.map((c) => `<li class="defi${c.done ? ' done' : ''}">
       <span class="defi-ico" aria-hidden="true">${icon(c.done ? 'check' : c.icon)}</span>
       <div class="defi-text"><strong>${esc(c.text)}</strong><small>${esc(c.label)}</small>
@@ -1187,14 +1171,15 @@ function rivalCard(today) {
 
 // Trophées gagnés, sur le total (« 12 sur 28 »).
 function trophyCount() {
-  const list = trophyStatus(trophyStats(state, todayKey()), state.settings.trophiesSeen);
+  const list = trophyStatus(trophyStats(state, todayKey()), state.settings.trophiesSeen).filter((t) => !t.retired);
   return `${list.filter((t) => t.earned).length} sur ${list.length}`;
 }
 
 // La vitrine des trophées : par famille, ceux gagnés brillent, les autres
 // montrent ce qu'il reste à faire.
 function showTrophies() {
-  const list = trophyStatus(trophyStats(state, todayKey()), state.settings.trophiesSeen);
+  // les trophées retirés (jeux) ne s'affichent plus, mais comptent pour ton double
+  const list = trophyStatus(trophyStats(state, todayKey()), state.settings.trophiesSeen).filter((t) => !t.retired);
   const got = list.filter((t) => t.earned).length;
   const tiers = { bronze: 'Bronze', argent: 'Argent', or: 'Or' };
   openSheet('Tes trophées', `<p class="hint">${got} sur ${list.length} gagnés. Un trophée gagné reste à toi, même si la chaîne casse ensuite.</p>
@@ -2098,8 +2083,6 @@ const actions = {
     render();
     if (dayStatus(state, today).valid && chain(state, today).count > before) celebrate('Journée validée 🔥 Chaîne +1');
   },
-  // Salle : la borne d'arcade ouvre les jeux
-  arcade() { location.hash = 'jeux'; },
   // Comprendre ton corps : une réponse, la vérification, un nouvel essai
   'body-pick'(el) {
     const qz = (bodyQuiz[el.dataset.id] ??= { picks: [], checked: false });
@@ -2671,11 +2654,9 @@ const actions = {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
-  const fn = actions[el.dataset.act] ?? money.actions[el.dataset.act] ?? arcade.actions[el.dataset.act];
+  const fn = actions[el.dataset.act] ?? money.actions[el.dataset.act];
   if (fn) fn(el, e);
 });
-// Blocs : on glisse les pièces au doigt.
-document.addEventListener('pointerdown', (e) => arcade.pointerDown(e));
 
 document.addEventListener('change', (e) => {
   const el = e.target;
@@ -2768,7 +2749,6 @@ document.addEventListener('toggle', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('#sheet').hidden) actions['sheet-close']();
-  arcade.keyDown(e);
 });
 
 // « Maintenant » suit l'heure (coucher) et ce qui vient d'être fait : on
@@ -2844,16 +2824,12 @@ $('#tabs').classList.add('has-ind');
 addEventListener('resize', () => { moveTabIndicator(true); hubDeclutter(); });
 state.ui.lastLevel = Math.max(state.ui.lastLevel ?? 1, levelInfo(totalXP(state)).level);
 save();
-// Raccourcis de l'icône (manifest.webmanifest) : « ?ouvrir=echecs » ouvre
-// directement les échecs ; l'adresse redevient propre (pas de retour au rechargement).
-const opened = new URLSearchParams(location.search).get('ouvrir');
-if (opened) {
-  arcade.open(opened);
-  history.replaceState(null, '', location.pathname + location.hash);
-}
+// Ancien raccourci de l'icône (« ?ouvrir=echecs », les jeux sont retirés) :
+// l'adresse redevient propre.
+if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 render();
 moveTabIndicator(true);
-if (!opened) enterGym();
+enterGym();
 setInterval(tick, 250);
 // Le changement de jour (4 h) se voit sans recharger, comme la lumière de la
 // salle qui suit l'heure (matin, soir, nuit…).

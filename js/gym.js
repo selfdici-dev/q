@@ -1,7 +1,7 @@
 // La salle de l'onglet Salle, en maquette vue de dessus, façon jeu vidéo :
 // une pièce en biais (isométrique) habillée du décor choisi (decors.js : la
 // salle aux murs sombres, le temple grec, le grand hall…, chacun avec son
-// écran ou sa plaque qui affiche la séance choisie), une borne d'arcade,
+// écran ou sa plaque qui affiche la séance choisie)
 // et une plateforme par séance, chacune avec son matériel et son perso (un
 // personnage de jeu vidéo, heroes.js) : P à la barre de traction, C au sac de
 // boxe, M sur son tapis de yoga, A sur son tapis avec la roue, B sur ses
@@ -97,39 +97,8 @@ export function hubLayout() {
       const sideBySide = Math.abs(u.x - z.x) >= ZW + 12;
       if (u !== z && !sideBySide && u.bottom < z.bottom && z.top < u.bottom + 13) z.top = u.bottom + 13;
     }
-    // la borne d'arcade aussi a sa zone : on ne mord pas dessus
-    const [ax, ay, aw, ah] = arcadeZone();
-    if (z.x < ax + aw + 12 && ax < z.x + ZW + 12 && z.top < ay + ah + 12 && z.bottom > ay + ah) z.top = Math.max(z.top, ay + ah + 13);
   }
   return zones.map((z) => ({ id: z.id, box: [r1(z.x), r1(z.top), ZW, r1(z.bottom - z.top)] }));
-}
-
-// La borne d'arcade, contre le mur de gauche entre P et M : elle ouvre les jeux.
-// Face avant (vers la salle) : écran, tableau de commande, fronton doré.
-const ARC = { X: 0.15, Y: 3.1, w: 0.75, d: 0.8, h: 2.3 };
-function arcadeCab(animate) {
-  const { X, Y, w, d, h } = ARC;
-  const fx = X + w + 0.002; // la face avant
-  const face = (y0, y1, z0, z1, fill, extra = '') => poly([P(fx, y0, z0), P(fx, y1, z0), P(fx, y1, z1), P(fx, y0, z1)], fill, extra);
-  const blink = animate ? '<animate attributeName="opacity" values="1;0.55;1" dur="2.4s" repeatCount="indefinite"/>' : '';
-  // petites cases de couleur à l'écran (un air de Blocs)
-  const bits = [[0.25, 1.45, '#7cc4e4'], [0.4, 1.45, '#7cc4e4'], [0.4, 1.3, '#e98a6b'], [0.55, 1.3, '#9fd08f'], [0.25, 1.15, '#e7c76b'], [0.55, 1.15, '#c3a3e0']]
-    .map(([dy, z, col]) => face(Y + dy, Y + dy + 0.13, z, z + 0.13, col)).join('');
-  return `<g class="hub-arcade">${box(X, Y, 0, w, d, h, ['#2a1f45', '#140e24', '#21183a'])}`
-    + `${box(X - 0.03, Y - 0.03, h, w + 0.06, d + 0.06, 0.26, ['#ffd27a', '#a8721c', '#e3a33a'])}`
-    + `${face(Y + 0.1, Y + d - 0.1, 1.0, 1.75, '#0b1424', ' stroke="#3a2f5c" stroke-width="0.8"')}<g>${bits}${blink}</g>`
-    + `${box(X + w, Y + 0.06, 0.78, 0.22, d - 0.12, 0.1, ['#3a2d63', '#1a1330', '#2b2150'])}`
-    + `<circle cx="${r1(P(X + w + 0.12, Y + 0.3, 0.98)[0])}" cy="${r1(P(X + w + 0.12, Y + 0.3, 0.98)[1])}" r="1.6" fill="#e98a6b"/>`
-    + `<circle cx="${r1(P(X + w + 0.12, Y + 0.55, 0.92)[0])}" cy="${r1(P(X + w + 0.12, Y + 0.55, 0.92)[1])}" r="1.2" fill="#7cc4e4"/>`
-    + `<circle cx="${r1(P(X + w + 0.12, Y + 0.68, 0.92)[0])}" cy="${r1(P(X + w + 0.12, Y + 0.68, 0.92)[1])}" r="1.2" fill="#9fd08f"/></g>`;
-}
-
-// Zone à toucher de la borne (unités de la salle) : son fronton et le haut de
-// son écran, sans mordre sur les zones des postes.
-export function arcadeZone() {
-  const [cx] = P(ARC.X + ARC.w, ARC.Y + ARC.d / 2, 0);
-  const [, top] = P(ARC.X + ARC.w, ARC.Y + ARC.d / 2, ARC.h + 0.26);
-  return [r1(cx - 22), r1(top - 8), 34, 30];
 }
 
 // L'étiquette du poste choisi cache-t-elle la pastille d'un autre poste ?
@@ -197,10 +166,10 @@ function wheel(x, y) {
 // La salle entière. pick : poste choisi (son bonhomme bouge si animate) ;
 // id : préfixe des identifiants internes ; decor : son habillage (decors.js) ;
 // phase : le moment de la journée (daylight.js : matin, soir, nuit…) ; le soir
-// tard et la nuit, Fantôme, le loup blanc, dort devant la borne (clins.js).
+// tard et la nuit, Fantôme, le loup blanc, dort sur le sol, contre le mur de gauche (clins.js).
 export function hubSVG({ pick = 'A', animate = true, id = 'hub', decor = 'salle', phase = 'jour' } = {}) {
   const u = (n) => `${id}-${n}`;
-  // murs, sol, lumière et objets : ceux du décor ; la borne d'arcade est dans tous
+  // murs, sol, lumière et objets : ceux du décor
   const art = decorArt(decor, { pick, title: shortName(pick), animate, u });
   // la lumière de l'heure, posée sur tout le décor (rien en journée)
   const tod = daylightArt(phase, { u, animate, moon: !art.sky });
@@ -256,6 +225,6 @@ export function hubSVG({ pick = 'A', animate = true, id = 'hub', decor = 'salle'
 ${tod.defs}</defs>
 <rect width="${HUB.w}" height="${HUB.h}" fill="${art.bg}"/>
 ${art.back}
-${art.floor}${art.edge}<g class="hub-decor">${art.props}${arcadeCab(animate)}${ghostHere(phase) ? ghostSVG(animate) : ''}</g>
+${art.floor}${art.edge}<g class="hub-decor">${art.props}${ghostHere(phase) ? ghostSVG(animate) : ''}</g>
 ${stations}${art.over}${tod.over}<g class="hub-light">${beam}${dust}</g><rect class="hub-vig" width="${HUB.w}" height="${HUB.h}" fill="url(#${u('vig')})"/></svg>`;
 }

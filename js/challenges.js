@@ -1,19 +1,27 @@
-// Défis de la semaine : chaque lundi, trois défis tirés au hasard (la graine :
-// la semaine), un pour le sport, un pour tes routines ou ta lecture, un à
-// l'arcade (jamais le même que la semaine d'avant dans sa famille). Chacun
-// réussi rapporte de l'XP, les trois un bonus (logic.js : XP.challenge,
+// Défis de la semaine : chaque lundi, des défis tirés au hasard (la graine :
+// la semaine), un pour le sport, un pour tes routines ou ta lecture (jamais le
+// même que la semaine d'avant dans sa famille). Jusqu'au 20 décembre 2026, un
+// troisième à l'arcade ; les jeux sont retirés depuis (TWO_CHALLENGES_FROM).
+// Ses défis restent ici pour que les semaines d'avant ne changent pas. Chacun
+// réussi rapporte de l'XP, tous ensemble un bonus (logic.js : XP.challenge,
 // XP.challengeWeek). Ce qui est fait se calcule depuis tes jours de la
 // semaine ; pour l'arcade, depuis tes records du début de semaine (base,
 // notée la première fois que Cap s'ouvre dans la semaine). Un défi réussi le
 // reste : state.challenges[lundi] = { base, done, told }.
 // Logique pure (sans DOM), testée par tests/challenges.test.js.
-import { rand } from './games.js';
-import { addDays, fromKey } from './logic.js';
+import { addDays, fromKey, TWO_CHALLENGES_FROM } from './logic.js';
 import { routineStatus } from './routines.js';
 
 const fmt = (n) => Number(n).toLocaleString('fr-FR');
 const sum = (o) => Object.values(o ?? {}).reduce((s, x) => s + (Number(x) || 0), 0);
 const did = (d, f) => (d.workouts ?? []).some(f);
+// Hasard reproductible (mulberry32, venu de l'ancien games.js) : [x dans [0, 1), état suivant].
+function rand(s) {
+  s = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return [((t ^ (t >>> 14)) >>> 0) / 4294967296, s];
+}
 
 // Les défis possibles, par famille. count : sur les jours de la semaine ;
 // record : un record à battre ; total : un compteur qui doit monter de n.
@@ -47,6 +55,8 @@ export const CHALLENGES = {
 // les défis d'une famille possibles cette semaine-là
 const pool = (f, week) => CHALLENGES[f].filter((c) => !c.from || week >= c.from);
 const FAMILIES = ['sport', 'vie', 'arcade'];
+// les familles d'une semaine : plus d'arcade depuis le retrait des jeux
+const familiesOf = (week) => (week >= TWO_CHALLENGES_FROM ? FAMILIES.slice(0, 2) : FAMILIES);
 
 // Le lundi de la semaine d'un jour (« 2026-10-26 » pour le dimanche 1er novembre).
 export function weekOf(key) {
@@ -67,13 +77,13 @@ const draw = (week) => {
   });
 };
 
-// Les trois défis d'une semaine (son lundi) : sport, vie, arcade. Tirés
+// Les défis d’une semaine (son lundi) : sport, vie (et arcade, avant le 21 décembre 2026). Tirés
 // semaine après semaine depuis un lundi fixe, pour qu'un défi ne revienne
 // jamais deux semaines de suite dans sa famille (on prend alors le suivant).
 const ANCHOR = '2024-01-01';
 const picked = new Map([[ANCHOR, draw(ANCHOR)]]);
 export function weekChallenges(week) {
-  if (week < ANCHOR) return FAMILIES.map((f, i) => pool(f, week)[draw(week)[i]]);
+  if (week < ANCHOR) return familiesOf(week).map((f, i) => pool(f, week)[draw(week)[i]]);
   let w = ANCHOR;
   while (w < week) {
     const next = addDays(w, 7);
@@ -83,7 +93,7 @@ export function weekChallenges(week) {
     }
     w = next;
   }
-  return FAMILIES.map((f, i) => pool(f, w)[picked.get(w)[i]]);
+  return familiesOf(w).map((f, i) => pool(f, w)[picked.get(w)[i]]);
 }
 
 // Tes records d'arcade au début de la semaine (pour « bats ton record »).
@@ -147,11 +157,11 @@ export function updateChallenges(state, today) {
 }
 
 // Les défis réussis cette semaine qu'on ne t'a pas encore annoncés, et si ce
-// sont les trois.
+// sont tous ceux de la semaine.
 export function challengeNews(state, today) {
   const rec = state.challenges?.[weekOf(today)] ?? {};
   const told = new Set(Array.isArray(rec.told) ? rec.told : []);
   const done = Array.isArray(rec.done) ? rec.done : [];
   const status = challengeStatus(state, today);
-  return { fresh: status.list.filter((c) => done.includes(c.id) && !told.has(c.id)), all: status.won === 3 };
+  return { fresh: status.list.filter((c) => done.includes(c.id) && !told.has(c.id)), all: status.won === status.list.length };
 }

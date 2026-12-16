@@ -574,14 +574,6 @@ export const HELP = {
       'Un jour raté ? Jamais deux fois de suite. Envie d’ouvrir Snap ? « J’attends 10 min ».',
     ],
   },
-  jeux: {
-    title: 'Comment marche l’Arcade',
-    lines: [
-      'Treize jeux : des réflexes (Blocs, Serpent, Sprint…), de la logique (Sudoku, Pixels…) et les échecs.',
-      'Échecs : l’école t’apprend pas à pas, puis bats Cap. Une grille ou une partie en cours t’attend.',
-      'Tes records restent sur le téléphone, et ils comptent pour débloquer des décors de la Salle.',
-    ],
-  },
   sport: {
     title: 'Comment marche la Salle',
     lines: [

@@ -10,7 +10,8 @@ L'utilisateur est débutant : explique simplement, en français.
 - `js/app.js` : vues et événements (DOM). `js/money.js` : onglet Argent.
 - `js/logic.js` : logique pure (dates, chaîne, sprints, XP, finance).
 - `js/summary.js`, `js/backup.js` : bilans à copier, sauvegarde (logique pure).
-- `js/challenges.js` : défis de la semaine (3 par lundi, XP en plus) ; réussis dans `state.challenges[lundi]`.
+- `js/challenges.js` : défis de la semaine (2 par lundi depuis le 21/12/2026, 3 avant avec l'arcade ; XP en plus) ; réussis dans `state.challenges[lundi]`.
+- Jeux et échecs retirés (déc. 2026) : `state.games` reste stocké mais n'est plus lu (sauf défis d'arcade d'avant) ; leurs trophées sont `retired` dans `js/trophies.js`.
 - `js/routines.js` : routines du matin et du soir (gestes cochés dans `days[jour].routine`, hors chaîne).
 - `js/trophies.js` : trophées (bronze, argent, or), calculés depuis les données ; ceux annoncés
   (`state.settings.trophiesSeen`) restent gagnés.
@@ -26,19 +27,6 @@ L'utilisateur est débutant : explique simplement, en français.
   `js/daylight.js` : sa lumière qui suit l'heure (matin, soir, nuit étoilée ; calculée, jamais stockée) ;
   `js/seasons.js` : les décors de saison (Halloween, Noël, printemps, été : dates, trophées) ;
   `js/icons.js` : icônes au trait.
-- `js/games.js` : règles des jeux de la borne d'arcade (Blocs, Calcul éclair), logique pure ;
-  `js/gems.js` (Cristaux), `js/sudoku.js` (Sudoku), `js/snake.js` (Serpent), `js/pairs.js` (Paires),
-  `js/code.js` (Code secret), `js/bricks.js` (Casse-briques), `js/taquin.js` (Taquin), `js/echo.js` (Écho),
-  `js/sprint.js` (Sprint), `js/pixels.js` (Pixels cachés, avec un solveur qui vérifie chaque dessin) :
-  les autres jeux, logique pure ;
-  `js/arcade.js` : leur écran (`#jeux`, ouvert depuis la borne de la Salle), records dans `state.games`.
-- `js/chess.js` : les échecs, logique pure (règles complètes vérifiées par perft, notation
-  française R D T F C, Cap : alpha-bêta en 3 niveaux) ; `js/chess-school.js` : l'école
-  (16 leçons et leurs exercices, 12 problèmes, chacun résolu par le moteur dans les tests) ;
-  `js/chess-view.js` : leur écran dans l'arcade, gardé dans `state.games.echecs` ;
-  `js/chess-review.js` (revoir ta partie), `js/chess-openings.js` (4 ouvertures),
-  `js/chess-daily.js` (problème du jour ; son stock `js/chess-daily-data.js` est
-  fabriqué par `outils/echecs/problemes.mjs`, voir son README).
 - `js/compass.js` : la Boussole (Moi) : bilan de vie de la semaine en 10 domaines (gardé
   par lundi dans `state.compass.checks`), levier et action, journée type calée sur le réveil,
   qui tu veux devenir (`state.compass.vision`) et le texte à copier pour Claude ;

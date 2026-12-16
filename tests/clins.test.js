@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLINS, clin, GHOST, ghostHere, ghostSVG, ghostZone } from '../js/clins.js';
-import { hubSVG, arcadeZone, hubLayout } from '../js/gym.js';
+import { hubSVG, hubLayout } from '../js/gym.js';
 import { QUOTES, quoteOfDay } from '../js/quotes.js';
 import { addDays } from '../js/logic.js';
 
@@ -57,11 +57,9 @@ test('Fantôme : il dort dans la salle le soir tard et la nuit, pas le jour', ()
   assert.match(hubSVG({ pick: 'B', phase: 'crepuscule', decor: 'grec' }), /class="hub-ghost"/);
   assert.doesNotMatch(hubSVG({ pick: 'B', phase: 'jour' }), /hub-ghost/);
   assert.doesNotMatch(hubSVG({ pick: 'B', phase: 'nuit', animate: false }), /<animate/);
-  // sa zone à toucher ne cache ni la borne d'arcade ni le centre des postes
+  // sa zone à toucher ne cache pas le centre des postes
   const [gx, gy, gw, gh] = ghostZone();
-  const [ax, ay, aw, ah] = arcadeZone();
-  assert.ok(gy > ay + ah || gx > ax + aw, 'Fantôme sous la borne');
-  assert.ok(GHOST.X > 0.9 && GHOST.Y > 2.7 && GHOST.Y < 4.3, 'sur le sol libre, entre P, M et la borne');
+  assert.ok(GHOST.X > 0.9 && GHOST.Y > 2.7 && GHOST.Y < 4.3, 'sur le sol libre, entre P, M et A');
   for (const { box: [x, y, w, h] } of hubLayout()) {
     const [cx, cy] = [x + w / 2, y + h / 2];
     assert.ok(!(cx > gx && cx < gx + gw && cy > gy && cy < gy + gh), 'Fantôme sur le centre d’un poste');

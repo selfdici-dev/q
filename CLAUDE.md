@@ -48,8 +48,11 @@ L'utilisateur est débutant : explique simplement, en français.
   `outils/dessins/jeu.py` (`img/jeu/*.webp`, `js/heroes-data.js`, liste `GAME` de `sw.js`).
 - `js/data.js`, `js/finance-data.js`, `js/quotes.js` : contenu (séances, leçons…).
 - `css/styles.css` : styles de base ; `css/luxe.css` : structure du design
-  (verre, cartes, jetons de couleur), chargé après ; `css/cuivre.css` : couleurs
-  « Cuivre » (noir chaud, cuivre, crème, bois, bleu glacé), chargé en dernier.
+  (verre, cartes, jetons de couleur), chargé après ; `css/neon.css` : couleurs
+  « Énergie néon » (noir, vert lime, corail, bleu glacé ; gros chiffres en Avenir
+  Next Condensed), fait à partir de `css/cuivre.css` (l'ancien look, gardé mais plus chargé) ;
+  `css/motion.css` : animations (appuis, minuteur, confettis) et rangement de Moi, chargé en dernier.
+- `js/me.js` : l'écran Moi rangé par thème (l'essentiel en 4 tuiles, sous-onglets groupés), calculé.
 - `tests/*.test.js` : tests `node --test`. `sw.js` : cache hors ligne.
 
 ## Règles

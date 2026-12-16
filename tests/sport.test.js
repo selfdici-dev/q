@@ -140,3 +140,11 @@ test('sport : photo et tour de taille une fois par semaine, et leur évolution',
   assert.deepEqual(w.map((x) => x.photo), [null, '2026-12-08', '2026-12-15']);
   assert.equal(bodyWeeks(state, '2026-12-16', 1).length, 1);
 });
+
+test('sport : une course notée rapporte autant d’XP qu’une séance', async () => {
+  const { totalXP, XP } = await import('../js/logic.js');
+  const st = (days) => ({ settings: { startDate: '2026-12-14' }, habits: [], days, lessons: {}, trades: [], books: {}, challenges: {} });
+  const without = totalXP(st({ '2026-12-15': {} }));
+  assert.equal(totalXP(st({ '2026-12-15': { run: { min: 30, km: 5 } } })) - without, XP.run);
+  assert.equal(XP.run, XP.workout);
+});

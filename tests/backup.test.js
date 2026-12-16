@@ -102,6 +102,24 @@ test('créatine : une case vraie ou fausse, rien d’autre', () => {
   assert.match(r.error, /creatine/);
 });
 
+test('sport : course, séance du jour et photo de la semaine lisibles, rien d’autre', () => {
+  const ok = good();
+  Object.assign(ok.days['2026-09-02'], { run: { min: 30, km: 5.2 }, sport: [{ m: ['pike', 'rowing', 'hollow'], ok: [true, false, true] }], photo: true, waist: 81.5 });
+  ok.days['2026-09-01'].run = { min: 20 };
+  ok.sport = { n: 1, used: { pike: 0 }, prog: { pike: { step: 0, reps: 4 } } };
+  assert.equal(validateBackup(ok).ok, true);
+  for (const [f, junk, why] of [['run', { km: 5 }, /course/], ['run', '30 min', /course/], ['sport', [{ m: 'pike' }], /séance du jour/], ['photo', 'oui', /photo/]]) {
+    const bad = good();
+    bad.days['2026-09-02'][f] = junk;
+    const r = validateBackup(bad);
+    assert.equal(r.ok, false, f);
+    assert.match(r.error, why);
+  }
+  const bad = good();
+  bad.sport = [];
+  assert.equal(validateBackup(bad).ok, false);
+});
+
 test('routines : une liste de gestes (des mots), rien d’autre', () => {
   const ok = good();
   ok.days['2026-09-02'].routine = ['eau', 'douche', 'lit'];

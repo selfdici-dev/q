@@ -697,3 +697,14 @@ export const POSES = {
     ],
   },
 };
+
+// Séance du jour (sport.js, décembre 2026) : les exercices sans pose à eux
+// prennent celle du geste le plus proche (même position, même muscle).
+for (const [name, like] of [
+  ['Pompes déclinées', 'Pompes'],
+  ['Face pull assis à l’élastique', 'Tirage assis à l’élastique'],
+  ['Développé épaules à l’élastique', 'Élévations latérales à l’élastique'],
+  ['Y penché à l’élastique', 'Rowing penché à l’élastique'],
+  ['Hollow hold', 'Hollow hold genoux pliés'],
+  ['Étirement de la nuque', 'Chin tucks'],
+]) POSES[name] ??= POSES[like];

@@ -27,11 +27,19 @@ function rand(s) {
 // record : un record à battre ; total : un compteur qui doit monter de n.
 export const CHALLENGES = {
   sport: [
-    { id: 'seances', icon: 'dumbbell', n: 4, text: '4 séances cette semaine (A ou B)', count: (w) => w.filter((d) => did(d, (x) => x !== 'M')).length },
+    // A, B et M remplacées par la séance du jour : plus tirés à partir du 21 décembre 2026 (until)
+    { id: 'seances', icon: 'dumbbell', until: TWO_CHALLENGES_FROM, n: 4, text: '4 séances cette semaine (A ou B)', count: (w) => w.filter((d) => did(d, (x) => x !== 'M')).length },
     // la C est retirée : plus tiré à partir du 21 décembre 2026 (until)
     { id: 'boxe', icon: 'target', until: TWO_CHALLENGES_FROM, n: 2, text: '2 séances C (cardio boxe)', count: (w) => w.filter((d) => did(d, (x) => x === 'C')).length },
-    { id: 'bouger', icon: 'flame', n: 6, text: 'Bouger 6 jours sur 7 (M compte)', count: (w) => w.filter((d) => (d.workouts ?? []).length > 0).length },
-    { id: 'mobilite', icon: 'refresh', n: 2, text: '2 séances M (mobilité et posture)', count: (w) => w.filter((d) => did(d, (x) => x === 'M')).length },
+    { id: 'bouger', icon: 'flame', until: TWO_CHALLENGES_FROM, n: 6, text: 'Bouger 6 jours sur 7 (M compte)', count: (w) => w.filter((d) => (d.workouts ?? []).length > 0).length },
+    { id: 'mobilite', icon: 'refresh', until: TWO_CHALLENGES_FROM, n: 2, text: '2 séances M (mobilité et posture)', count: (w) => w.filter((d) => did(d, (x) => x === 'M')).length },
+    // la séance du jour et la course (sport.js), à partir de la semaine du 21 décembre 2026
+    { id: 'seances-jour', icon: 'dumbbell', from: TWO_CHALLENGES_FROM, n: 4, text: '4 séances du jour cette semaine', count: (w) => w.filter((d) => did(d, (x) => x !== 'M')).length },
+    { id: 'reussies', icon: 'trophy', from: TWO_CHALLENGES_FROM, n: 3, text: '3 séances avec toutes tes répétitions', count: (w) => w.reduce((t, d) => t + (Array.isArray(d.sport) ? d.sport.filter((x) => x?.ok?.length && x.ok.every(Boolean)).length : 0), 0) },
+    { id: 'courses', icon: 'trending-up', from: TWO_CHALLENGES_FROM, n: 2, text: '2 courses dehors notées', count: (w) => w.filter((d) => d.run?.min).length },
+    { id: 'km', icon: 'map', from: TWO_CHALLENGES_FROM, n: 10, text: '10 km de course dans la semaine', count: (w) => Math.floor(w.reduce((t, d) => t + (Number(d.run?.km) || 0), 0)) },
+    { id: 'bilan-corps', icon: 'camera', from: TWO_CHALLENGES_FROM, n: 2, text: 'Ta photo et ton tour de taille de la semaine', count: (w) => (w.some((d) => d.photo) ? 1 : 0) + (w.some((d) => Number.isFinite(d.waist)) ? 1 : 0) },
+    { id: 'actif', icon: 'flame', from: TWO_CHALLENGES_FROM, n: 5, text: 'Bouger 5 jours sur 7 (séance ou course)', count: (w) => w.filter((d) => did(d, (x) => x !== 'M') || d.run?.min).length },
   ],
   vie: [
     { id: 'matins', icon: 'sun', n: 5, text: '5 matins avec ta routine complète', count: (w) => w.filter((d) => routineStatus(d.routine, 'matin').complete).length },

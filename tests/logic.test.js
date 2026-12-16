@@ -357,7 +357,7 @@ test('protéines en grammes : les anciennes portions valent 25 g, les grammes pr
 
 test('objectifs qui montent : objectif lu dans la consigne, record + 1, pas pour les tenues', async () => {
   const { goalOf, nextTarget, logRecord, recordKey } = await import('../js/logic.js');
-  const { WORKOUTS } = await import('../js/data.js');
+  const { workoutById } = await import('../js/data.js');
   assert.deepEqual(goalOf('Objectif : 10 à 13 pompes. 1. Parallettes…'), { min: 10, max: 13, unit: 'pompes' });
   assert.deepEqual(goalOf('Objectif : 6 à 10. 1. Fesses en l’air'), { min: 6, max: 10, unit: 'répétitions' });
   assert.deepEqual(goalOf('Objectif : 20 touches (10 par côté), lentes.'), { min: 20, max: 20, unit: 'touches' });
@@ -375,7 +375,7 @@ test('objectifs qui montent : objectif lu dans la consigne, record + 1, pas pour
   assert.deepEqual(rec['Pompes (sur parallettes)#1'], { best: 12, last: 9, date: '2026-10-17' });
   assert.equal(nextTarget(null, rec['x']), null);
   // Les exercices en répétitions de B ont un objectif lisible
-  for (const e of WORKOUTS.find((w) => w.id === 'B').exercises.filter((x) => !/Planche|L-sit/.test(x.name))) assert.ok(goalOf(e.cue), e.name);
+  for (const e of workoutById('B').exercises.filter((x) => !/Planche|L-sit/.test(x.name))) assert.ok(goalOf(e.cue), e.name);
 });
 
 test('coach vocal : une phrase courte par étape, avec le record quand il existe', async () => {

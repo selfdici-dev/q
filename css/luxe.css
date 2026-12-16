@@ -1042,7 +1042,7 @@ input.task { text-align: center; margin: 4px 0 10px; border-radius: 999px; }
     #0a0409;
   color: #f5f5fa;
 }
-:root .player.rest {
+:root .player.rest, :root .player.calm {
   --fill: var(--rest); --phase-ink: #99f6e4; --phase-tint: rgb(20 184 166 / 0.2);
   background:
     radial-gradient(110% 52% at 50% -10%, rgb(20 184 166 / 0.48), transparent 72%),
@@ -1090,7 +1090,7 @@ input.task { text-align: center; margin: 4px 0 10px; border-radius: 999px; }
 /* bonshommes du lecteur : corps blanc, le muscle travaillé s'allume
    à la couleur de la phase (rose = effort, sarcelle = repos, ambre = échauffement) */
 .player-fig { opacity: 1; --figure: #f1f0f7; --figure-focus: #e8336a; --figure-far: #b4b0cc; --figure-focus-far: #ad2453; --fig-line: #07050c; }
-.player.rest .player-fig { opacity: 1; --figure: #e4ecef; --figure-focus: #0b8fa0; --figure-far: #a6b5ba; --figure-focus-far: #08707e; }
+.player.rest .player-fig, .player.calm .player-fig { opacity: 1; --figure: #e4ecef; --figure-focus: #0b8fa0; --figure-far: #a6b5ba; --figure-focus-far: #08707e; }
 .player.warm .player-fig { --figure-focus: #c2610c; --figure-focus-far: #a14f08; }
 .player-fig .fig-mat { fill: color-mix(in srgb, var(--phase-ink, #fff) 16%, transparent); }
 /* le temps qui passe : la lumière de la phase monte doucement, sans bord net */

@@ -97,3 +97,25 @@ test('défis : la semaine d’avant se termine même si Cap n’a pas été ouve
   const up = updateChallenges(state, addDays(w, 8)); // le mardi d'après
   assert.ok(up[w].done.includes('mobilite'));
 });
+
+test('défis : à partir du 21 décembre 2026, ceux de la séance du jour et de la course', () => {
+  const sport = (w) => CHALLENGES.sport.filter((c) => (!c.from || w >= c.from) && (!c.until || w < c.until)).map((c) => c.id);
+  assert.deepEqual(sport('2026-12-14'), ['seances', 'boxe', 'bouger', 'mobilite']);
+  assert.deepEqual(sport('2026-12-21'), ['seances-jour', 'reussies', 'courses', 'km', 'bilan-corps', 'actif']);
+  const c = (id) => CHALLENGES.sport.find((x) => x.id === id);
+  const week = [
+    { workouts: ['S'], sport: [{ m: ['a', 'b', 'c'], ok: [true, true, true] }], waist: 81 },
+    { run: { min: 30, km: 5.6 } },
+    { workouts: ['S', 'S'], sport: [{ m: ['a', 'b', 'c'], ok: [true, false, true] }, { m: ['a', 'b', 'c'], ok: [] }] },
+    { run: { min: 25, km: 4.6 }, photo: true },
+    { workouts: ['M'] }, // une ancienne M ne compte pas
+    {},
+  ];
+  assert.equal(c('seances-jour').count(week), 2);
+  assert.equal(c('reussies').count(week), 1); // tout réussi une seule fois (pas de réponse : ne compte pas)
+  assert.equal(c('courses').count(week), 2);
+  assert.equal(c('km').count(week), 10);
+  assert.equal(c('bilan-corps').count(week), 2);
+  assert.equal(c('actif').count(week), 4);
+  assert.equal(c('bilan-corps').count([{ photo: true }]), 1);
+});

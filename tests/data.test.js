@@ -1,35 +1,46 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORKOUTS, RETIRED, workoutById, WEEK_PLAN, WARMUP, HELP, demoUrl, baseName, sessionOf, RECIPES, DAY_PLAN, FOOD_COLORS, FOOD_TREATS, FOOD_RULES, DEFAULT_RULES, PROTEIN_CHIPS, FOODS, FOOD_CATS, SNACKS, SNACK_TEST, TEA_TIPS } from '../js/data.js';
+import { WORKOUTS, RETIRED, workoutById, WEEK_PLAN, PLAN_WORDS, WARMUP, HELP, demoUrl, baseName, sessionOf, RECIPES, DAY_PLAN, FOOD_COLORS, FOOD_TREATS, FOOD_RULES, DEFAULT_RULES, PROTEIN_CHIPS, FOODS, FOOD_CATS, SNACKS, SNACK_TEST, TEA_TIPS } from '../js/data.js';
 import { goalOf } from '../js/logic.js';
+import { MOVES } from '../js/sport.js';
+
+// les anciennes séances A, B et M (retirées en décembre 2026, gardées pour l'historique)
+const PAST = RETIRED.filter((w) => w.exercises);
 
 test('séances : les IDs stockés dans l’historique ne changent pas', () => {
-  // C (cardio boxe) et P (tractions au parc) sont retirées ; A, B et M restent telles quelles
-  assert.deepEqual(WORKOUTS.map((w) => w.id), ['A', 'B', 'M']);
-  // tes jours passés gardent C et P : leur nom se retrouve toujours
-  assert.deepEqual(RETIRED.map((w) => w.id), ['C', 'P']);
+  // décembre 2026 : une seule séance, celle du jour (S), composée par sport.js
+  assert.deepEqual(WORKOUTS.map((w) => w.id), ['S']);
+  assert.equal(WORKOUTS[0].compose, true);
+  // tes jours passés gardent A, B, M, C et P : leur nom et leur dépense se retrouvent toujours
+  assert.deepEqual(RETIRED.map((w) => w.id), ['A', 'B', 'M', 'C', 'P']);
+  assert.deepEqual(PAST.map((w) => w.id), ['A', 'B', 'M']);
+  assert.equal(workoutById('A').name, 'A · Abdos et tronc');
   assert.equal(workoutById('C').name, 'C · Cardio sans saut');
   assert.equal(workoutById('P').name, 'P · Tractions au parc');
-  assert.equal(workoutById('A'), WORKOUTS[0]);
+  assert.equal(workoutById('S'), WORKOUTS[0]);
   assert.equal(workoutById('Z'), undefined);
-  for (const w of RETIRED) assert.ok(w.met > 0 && w.minutes > 0, w.id);
-  for (const id of Object.values(WEEK_PLAN)) assert.ok(WORKOUTS.some((w) => w.id === id), id);
+  for (const w of RETIRED) assert.ok(w.met > 0 && (w.minutes > 0 || w.exercises.length), w.id);
   assert.deepEqual(Object.keys(WEEK_PLAN).map(Number).sort(), [0, 1, 2, 3, 4, 5, 6]);
 });
 
-test('semaine type : B trois fois, A deux fois, M le mercredi et le dimanche', () => {
-  // revue après un mois : 3 séances d'abdos, c'était trop (la sèche montre les abdos) ;
-  // la C retirée, le mercredi passe à la M (posture, 7 min) en attendant de revoir le sport
+test('semaine type : 4 séances (un jour de repos entre deux), 2 courses, 1 repos', () => {
   const count = (id) => Object.values(WEEK_PLAN).filter((x) => x === id).length;
-  assert.deepEqual([count('A'), count('B'), count('M')], [2, 3, 2]);
-  assert.equal(WEEK_PLAN[3], 'M');
-  assert.equal(WEEK_PLAN[0], 'M');
-  // jamais la même séance deux jours de suite : chaque muscle a 48 h pour récupérer
-  for (let d = 0; d < 7; d++) assert.notEqual(WEEK_PLAN[d], WEEK_PLAN[(d + 1) % 7], `jour ${d}`);
+  assert.deepEqual([count('S'), count('course'), count('repos')], [4, 2, 1]);
+  for (const id of Object.values(WEEK_PLAN)) assert.ok(PLAN_WORDS[id], id);
+  // 4 séances en 7 jours : seuls le dimanche et le lundi se suivent (les exercices changent)
+  const pairs = [0, 1, 2, 3, 4, 5, 6].filter((d) => WEEK_PLAN[d] === 'S' && WEEK_PLAN[(d + 1) % 7] === 'S');
+  assert.deepEqual(pairs, [0]);
+});
+
+test('séance du jour : ses exercices (toutes les étapes) pour le mur des records et le classeur', () => {
+  const S = workoutById('S');
+  assert.equal(S.exercises.length, MOVES.reduce((n, m) => n + m.steps.length, 0) + 8 + 4); // + posture et retour au calme
+  assert.equal(goalOf(S.exercises.find((e) => e.name === 'Pompes (sur parallettes)').cue).max, 12);
+  assert.equal(goalOf(S.exercises.find((e) => e.name === 'Hollow hold genoux pliés').cue), null); // une tenue
 });
 
 test('chaque exercice a une durée, une consigne et un objectif', () => {
-  for (const w of WORKOUTS) {
+  for (const w of PAST) {
     assert.ok(w.rounds >= 1 && w.exercises.length >= 4, w.id);
     const names = w.exercises.map((e) => e.name);
     assert.equal(new Set(names).size, names.length, `doublon dans ${w.id}`);
@@ -43,16 +54,16 @@ test('chaque exercice a une durée, une consigne et un objectif', () => {
 });
 
 test('matériel : le corps, un tapis, une roue abdominale, des parallettes et un élastique en boucle, rien d’autre', () => {
-  const home = WORKOUTS;
+  const home = PAST;
   const all = [...home.flatMap((w) => [w.desc, ...w.exercises.flatMap((e) => [e.name, e.cue])]), ...WARMUP.flatMap((e) => [e.name, e.cue])];
   for (const text of all) assert.doesNotMatch(text, /serviette|sac à dos|haltère|barre|chaise|mur\b|\btable\b|\bporte\b/i, text);
   // A v4 : une bouteille d’eau pleine rend le Russian twist plus dur, et ne sert nulle part ailleurs
-  const twist = WORKOUTS.find((w) => w.id === 'A').exercises.find((e) => e.name === 'Russian twist');
+  const twist = workoutById('A').exercises.find((e) => e.name === 'Russian twist');
   assert.deepEqual(all.filter((text) => /bouteille/i.test(text)), [twist.cue]);
 });
 
 test('objectif fin et élancé : roue ×2, posture et mâchoire', () => {
-  const ex = (id) => WORKOUTS.find((w) => w.id === id).exercises;
+  const ex = (id) => workoutById(id).exercises;
   assert.equal(ex('A').filter((e) => baseName(e.name) === 'Roue abdominale à genoux').length, 2);
   // M v3 : l'extension du cou retirée à sa demande ; seuls les chin tucks visent honnêtement la tête droite
   assert.ok(ex('M').filter((e) => /mâchoire/.test(e.target)).length >= 1);
@@ -81,7 +92,7 @@ test('objectif fin et élancé : roue ×2, posture et mâchoire', () => {
   // B : bras, avant-bras, épaules et dos, sans la posture (déjà dans M), 2 tours faisables
   for (const muscle of [/biceps/i, /triceps/i, /avant-bras/i, /épaules/i, /dos/i]) assert.ok(ex('B').some((e) => muscle.test(e.target)), String(muscle));
   assert.ok(ex('B').every((e) => !/planche inversée|superman y|posture/i.test(`${e.name} ${e.target}`)));
-  assert.ok(WORKOUTS.find((w) => w.id === 'B').rounds <= 2);
+  assert.ok(workoutById('B').rounds <= 2);
   // B : un objectif chiffré dans chaque consigne, sans les exercices jugés inutiles ou ennuyeux
   assert.ok(ex('B').every((e) => /^Objectif : \d/.test(e.cue)), 'objectif manquant dans B');
   assert.ok(ex('B').every((e) => !/cercles de bras|poings serrés|curl contre la cuisse|presse des paumes|bout des doigts|curl résisté|sphinx/i.test(e.name)));
@@ -98,8 +109,8 @@ test('objectif fin et élancé : roue ×2, posture et mâchoire', () => {
   assert.ok(ex('B').filter((e) => /pectoraux/i.test(e.target)).length >= 2);
   // trapèzes : jamais (ils tassent le cou). Largeur : seulement les élévations latérales de la B,
   // choisies après un mois pour le V (avant : « rien ne vise la largeur »)
-  for (const w of WORKOUTS) for (const e of w.exercises) assert.doesNotMatch(`${e.name} ${e.target}`, /trapèze/i);
-  const wide = WORKOUTS.flatMap((w) => w.exercises.map((e) => [w.id, e.name])).filter(([, n]) => /latérales/i.test(n) && !/^Planche/.test(n));
+  for (const w of PAST) for (const e of w.exercises) assert.doesNotMatch(`${e.name} ${e.target}`, /trapèze/i);
+  const wide = PAST.flatMap((w) => w.exercises.map((e) => [w.id, e.name])).filter(([, n]) => /latérales/i.test(n) && !/^Planche/.test(n));
   assert.deepEqual(wide, [['B', 'Élévations latérales à l’élastique']]);
   // juste après le curl : même élastique (le noir, le plus léger), même position
   const names = ex('B').map((e) => e.name);
@@ -108,7 +119,7 @@ test('objectif fin et élancé : roue ×2, posture et mâchoire', () => {
 });
 
 test('A v4 : 2 tours durs plutôt que 3 mous, et une version plus dure quand la fourchette est atteinte', () => {
-  const A = WORKOUTS.find((w) => w.id === 'A');
+  const A = workoutById('A');
   assert.equal(A.rounds, 2);
   assert.match(A.desc, /2 à 3 s/);
   assert.match(A.desc, /1 ou 2 répétitions en réserve/);
@@ -123,7 +134,7 @@ test('A v4 : 2 tours durs plutôt que 3 mous, et une version plus dure quand la 
 });
 
 test('Salle : chaque séance a un exercice phare, qui fait partie de la séance', () => {
-  for (const w of WORKOUTS) assert.ok(w.exercises.some((e) => e.name === w.star), `${w.id} : ${w.star}`);
+  for (const w of [...WORKOUTS, ...PAST]) assert.ok(w.exercises.some((e) => e.name === w.star), `${w.id} : ${w.star}`);
 });
 
 test('nom de base sans précision entre parenthèses', () => {
@@ -158,7 +169,7 @@ test('aide « ? » : chaque onglet expliqué en 3 phrases courtes', () => {
 });
 
 test('B : chaque exercice dit pourquoi il sert le physique fin et sec, en une phrase courte', () => {
-  for (const e of WORKOUTS.find((w) => w.id === 'B').exercises) {
+  for (const e of workoutById('B').exercises) {
     assert.ok(e.why && e.why.length <= 110, e.name);
     assert.ok(!/gonfl(er|é) les|prendre du volume|masse/i.test(e.why), e.name);
   }
@@ -166,12 +177,12 @@ test('B : chaque exercice dit pourquoi il sert le physique fin et sec, en une ph
 
 test('A : un minimum chiffré au début de chaque consigne, pour savoir quand l’exercice est validé', () => {
   for (const id of ['A']) {
-    for (const e of WORKOUTS.find((w) => w.id === id).exercises) assert.match(e.cue, /^Objectif : \d/, `${id} · ${e.name}`);
+    for (const e of workoutById(id).exercises) assert.match(e.cue, /^Objectif : \d/, `${id} · ${e.name}`);
   }
 });
 
 test('B : des consignes courtes et en étapes, lisibles pendant l’effort', () => {
-  for (const e of WORKOUTS.find((w) => w.id === 'B').exercises) {
+  for (const e of workoutById('B').exercises) {
     assert.ok(e.cue.length <= 330, `${e.name} : ${e.cue.length} caractères`);
     assert.match(e.cue, /1\. |Étape 1 : /, e.name);
   }
@@ -179,7 +190,7 @@ test('B : des consignes courtes et en étapes, lisibles pendant l’effort', () 
 
 test('B : pompes pike par étapes, de la négative à la complète', () => {
   // il n'y arrivait pas et ne sentait aucun progrès : 4 étapes, 8 faciles font passer à la suivante
-  const pike = WORKOUTS.find((w) => w.id === 'B').exercises.find((e) => e.name === 'Pompes pike');
+  const pike = workoutById('B').exercises.find((e) => e.name === 'Pompes pike');
   assert.match(pike.cue, /Étape 1 : négatives.*Étape 2 : .*Étape 3 : complètes.*Étape 4 : /);
   const g = goalOf(pike.cue);
   assert.equal(g.unit, 'pompes pike');
@@ -262,7 +273,7 @@ test('journal des repas : des aliments courants, en portions, avec des repères 
 
 test('A, version flemme : ses 3 exercices, 3 tours, ≈ 8 min, sans échauffement, et elle compte comme A', async () => {
   const { figureFor, focusFor } = await import('../js/figures.js');
-  const A = WORKOUTS.find((w) => w.id === 'A');
+  const A = workoutById('A');
   const f = sessionOf(A, 'flemme');
   assert.equal(f.id, 'A');
   assert.equal(f.fixed, true); // ni échauffement ni niveau
@@ -279,8 +290,8 @@ test('A, version flemme : ses 3 exercices, 3 tours, ≈ 8 min, sans échauffemen
   }
   // sans demande, ou pour une séance sans version flemme : la séance entière
   assert.equal(sessionOf(A), A);
-  assert.equal(sessionOf(WORKOUTS.find((w) => w.id === 'B'), 'flemme').id, 'B');
-  assert.equal(sessionOf(WORKOUTS.find((w) => w.id === 'B'), 'flemme').exercises.length, WORKOUTS.find((w) => w.id === 'B').exercises.length);
+  assert.equal(sessionOf(workoutById('B'), 'flemme').id, 'B');
+  assert.equal(sessionOf(workoutById('B'), 'flemme').exercises.length, workoutById('B').exercises.length);
 });
 
 test('recettes : ses placards d’abord, et ce que chacune apporte (calories, protéines, le bon et le moins bon)', () => {

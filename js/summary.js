@@ -7,6 +7,7 @@ import {
 } from './logic.js';
 import { workoutById, WEEK_PLAN, PROTEIN_GRAMS } from './data.js';
 import { routineStatus } from './routines.js';
+import { pace } from './sport.js';
 
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const num = (v) => Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
@@ -25,11 +26,22 @@ function wakeLines(state, key) {
     : `Réveil progressif : commence demain (réveil visé ${p.nextWake})`];
 }
 
+// Ce que prévoit la semaine type ce jour-là (data.js : séance, course ou repos).
+const plannedName = (p) => ({ S: 'séance du jour', course: 'course dehors', repos: 'repos' }[p] ?? workoutName(p));
+
 function sessionLine(planned, done) {
   const real = done.filter((w) => w !== 'M');
   if (real.length) return `Séance : faite ✓ (${real.map(workoutName).join(', ')}${done.includes('M') ? ' + mobilité' : ''})`;
-  if (done.includes('M')) return planned === 'M' ? 'Séance : mobilité faite ✓' : `Séance : mobilité seulement (prévue : ${workoutName(planned)})`;
-  return `Séance : pas faite (prévue : ${workoutName(planned)})`;
+  if (done.includes('M')) return `Séance : mobilité seulement (prévu : ${plannedName(planned)})`;
+  if (planned !== 'S') return `Séance : aucune (prévu : ${plannedName(planned)})`;
+  return `Séance : pas faite (prévue : ${plannedName(planned)})`;
+}
+
+// La course dehors notée (sport.js), ou ce qu'il manque un jour de course.
+const km = (v) => `${num(v)} km`;
+function runLines(planned, run) {
+  if (run?.min) return [`Course : ${run.min} min${run.km ? ` · ${km(run.km)} (${pace(run)})` : ''}`];
+  return planned === 'course' ? ['Course : pas notée'] : [];
 }
 
 // Routines du jour : ce qui est fait, matin et soir.
@@ -55,6 +67,7 @@ export function daySummary(state, key) {
     `Chaîne : ${plural(chain(state, key).count, 'jour')} · journée ${st.valid ? 'validée' : 'pas encore validée'}`,
     `Habitudes : ${st.done}/${st.total}${full ? ` (${full} en complet)` : ''}${missing.length ? ` · manque : ${missing.join(', ')}` : ''}`,
     sessionLine(WEEK_PLAN[fromKey(key).getDay()], d.workouts ?? []),
+    ...runLines(WEEK_PLAN[fromKey(key).getDay()], d.run),
     `Focus : ${focus ? `${plural(focus, 'session')} de 25 min` : 'aucune session'}`,
     `Protéines : ${proteinGrams(d)}/${PROTEIN_GRAMS} g`,
     ...(d.meals?.length ? [`Repas notés : ≈ ${mealTotals(d.meals).kcal} kcal (objectif ${kcalTarget(d.steps)})`] : []),
@@ -98,7 +111,8 @@ export function weekSummary(state, first, today) {
   const workouts = days.flatMap((x) => x.d.workouts ?? []);
   const real = workouts.filter((w) => w !== 'M');
   const mobility = workouts.length - real.length;
-  const planned = days.filter((x) => WEEK_PLAN[fromKey(x.key).getDay()] !== 'M').length;
+  const planned = days.filter((x) => WEEK_PLAN[fromKey(x.key).getDay()] === 'S').length;
+  const runs = days.map((x) => x.d.run).filter((r) => r?.min);
   const focus = days.reduce((s, x) => s + (x.d.focus ?? 0), 0);
   const protein = days.reduce((s, x) => s + proteinGrams(x.d), 0) / n;
   const proteinDays = days.filter((x) => proteinGrams(x.d) >= PROTEIN_GRAMS).length;
@@ -121,6 +135,7 @@ export function weekSummary(state, first, today) {
     `Jours validés : ${valid}/${n} · ${status}`,
     `Habitudes : ${perHabit.join(' · ')}`,
     `Séances : ${real.length}${planned ? ` sur ${planned} prévues` : ''}${real.length ? ` (${real.join(', ')})` : ''}${mobility ? ` + ${mobility} mobilité` : ''}`,
+    ...(runs.length ? [`Courses : ${runs.length} · ${runs.reduce((t, r) => t + r.min, 0)} min${runs.some((r) => r.km) ? ` · ${km(runs.reduce((t, r) => t + (r.km ?? 0), 0))}` : ''}`] : []),
     `Focus : ${focus ? `${plural(focus, 'session')} de 25 min` : 'aucune session'}`,
     `Protéines : ${Math.round(protein)} g/jour en moyenne · objectif (${PROTEIN_GRAMS} g) atteint ${proteinDays} jour${proteinDays > 1 ? 's' : ''} sur ${n}`,
     ...(eaten.length ? [`Repas notés : ≈ ${Math.round(eaten.reduce((s, [k]) => s + k, 0) / eaten.length)} kcal/jour en moyenne sur ${plural(eaten.length, 'jour')} (objectif ≈ ${Math.round(eaten.reduce((s, [, t]) => s + t, 0) / eaten.length)})`] : []),

@@ -21,7 +21,7 @@ const empty = (v) => v === undefined || v === null || v === '';
 
 const DAY_NUMBERS = ['weight', 'waist', 'screen', 'steps', 'protein', 'proteinG', 'focus', 'urges', 'snackResisted', 'cardsOk'];
 const LISTS = ['rules', 'tests', 'trades', 'feels', 'myCards'];
-const OBJECTS = ['reviews', 'lessons', 'books', 'setup', 'srs', 'calc', 'wealth', 'timers', 'ui', 'records', 'games', 'compass'];
+const OBJECTS = ['reviews', 'lessons', 'books', 'setup', 'srs', 'calc', 'wealth', 'timers', 'ui', 'records', 'games', 'compass', 'sport'];
 
 function checkDay(key, d) {
   if (!isKey(key)) return `date impossible « ${key} »`;
@@ -36,6 +36,10 @@ function checkDay(key, d) {
   for (const f of ['workouts', 'snacks']) if (d[f] !== undefined && !Array.isArray(d[f])) return `liste « ${f} » illisible le ${key}`;
   if (d.meals !== undefined && (!Array.isArray(d.meals) || d.meals.some((m) => !isObj(m) || typeof m.f !== 'string' || ![m.n, m.kcal, m.p].every(isNum)))) return `repas du ${key} illisibles`;
   if (d.creatine !== undefined && typeof d.creatine !== 'boolean') return `valeur « creatine » invalide le ${key}`;
+  // séance du jour, course et photo de la semaine (sport.js ; la photo elle-même reste sur le téléphone)
+  if (d.photo !== undefined && typeof d.photo !== 'boolean') return `valeur « photo » invalide le ${key}`;
+  if (d.run !== undefined && (!isObj(d.run) || !isNum(d.run.min) || (d.run.km !== undefined && !isNum(d.run.km)))) return `course du ${key} illisible`;
+  if (d.sport !== undefined && (!Array.isArray(d.sport) || d.sport.some((x) => !isObj(x) || !Array.isArray(x.m) || !Array.isArray(x.ok)))) return `séance du jour du ${key} illisible`;
   if (d.routine !== undefined && (!Array.isArray(d.routine) || d.routine.some((x) => typeof x !== 'string'))) return `routine du ${key} illisible`;
   return null;
 }

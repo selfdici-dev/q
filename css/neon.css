@@ -1,0 +1,567 @@
+/* Design « Énergie néon » (déc. 2026) : l'ambiance d'une salle de sport la nuit,
+   éclairée au néon. Noir pur un peu bleuté, un vert lime électrique pour
+   l'action et la progression (boutons, anneaux, barres, onglet actif), du
+   blanc net pour le texte, une touche de corail pour les records et l'effort,
+   et le bleu glacé pour le repos. Gros chiffres très gras et serrés (Avenir
+   Next Condensed, déjà dans l'iPhone : rien n'est téléchargé).
+   Thème clair : gris perle, boutons vert foncé à texte blanc.
+   Fait à partir de css/cuivre.css (mêmes jetons, mêmes règles, couleurs
+   changées) ; chargé APRÈS luxe.css, dont il garde la structure.
+   Pour revenir au look Cuivre : remplacer neon.css par cuivre.css dans index.html. */
+
+/* ——— Jetons : thème clair « perle » ——— */
+:root,
+:root[data-theme="light"] {
+  --bg: #ebecef;
+  --surface: #f7f7f8;
+  --surface-2: #e1e2e6;
+  --line: #d3d4d8;
+  --text: #171719;
+  --text-2: #3e3f43;
+  --muted: #5f6166;
+  --accent: #7eb107;
+  --accent-2: #7eb107;
+  --accent-ink: #f4f5f9;
+  --accent-soft: rgb(142 199 8 / 0.12);
+  --gold: #7eb107;
+  --warn: #76a507;
+  --pos: #4f7a45;
+  --neg: #b8452e;
+  --miss: #d8d9dd;
+  --series-1: #8cc508;
+  --series-raw: #989a9f;
+  --cat-1: #8cc508; --cat-2: #2f6f86; --cat-3: #4f7a45; --cat-4: #9b4d6c;
+  --hero-a: #c3f749; --hero-b: #8cc508; --hero-c: #2f6f86;
+  --violet: #8cc508;
+  --wo-A: #4f7a45;
+  --wo-B: #2f6f86;
+  --wo-C: #b8452e;
+  --wo-M: #8a5a83;
+  --wo-P: #76a607;
+  --av-aura: #c3f749;
+  --shadow: 0 1px 2px rgb(38 40 47 / 0.05), 0 8px 24px -12px rgb(38 40 47 / 0.14);
+  --tone: rgb(142 199 8 / 0.08);
+  --tone-2: rgb(142 199 8 / 0.14);
+  --tone-3: rgb(142 199 8 / 0.24);
+  --metal: linear-gradient(135deg, #9ddc09, #6f9c06);
+  --metal-h: linear-gradient(90deg, #6f9c06, #9ddc09);
+  --card-bg: #fbfbfc;
+  --dial: radial-gradient(circle at 50% 38%, #fbfcfd 0%, #f0f1f3 58%, #e1e2e6 100%);
+  --dot-bg: #e1e2e6;
+  --sky-1: rgb(206 249 106 / 0.35);
+  --sky-2: rgb(143 203 224 / 0.18);
+  --sky-3: transparent;
+  --sky-4: transparent;
+  --grad-cta: linear-gradient(135deg, #b3f518 0%, #7eb107 100%);
+  --grad-data: linear-gradient(90deg, #7eb107, #c3f749);
+  --cta-shadow: 0 10px 24px -12px rgb(126 177 7 / 0.5), inset 0 1px 0 rgb(233 235 242 / 0.3);
+  --track: rgb(23 23 25 / 0.08);
+  --card: #fbfbfc;
+  --card-quiet: #fbfbfc;
+  --card-line: #d9dade;
+  --card-hi: inset 0 1px 0 #ffffff;
+  --card-shadow: 0 1px 2px rgb(38 40 47 / 0.05), 0 8px 24px -12px rgb(38 40 47 / 0.14);
+  --tile: #e8e9ec;
+  --chip: rgb(23 23 25 / 0.06);
+  --chip-press: rgb(23 23 25 / 0.1);
+  --divider: rgb(23 23 25 / 0.07);
+  --input-bg: #fbfbfc;
+  --input-line: #cecfd3;
+  --seg-on: rgb(142 199 8 / 0.14);
+  --seg-on-line: rgb(126 177 7 / 0.4);
+  --seg-on-ink: #608706;
+  --glass-bg: rgb(247 247 248 / 0.86);
+  --glass-line: rgb(23 23 25 / 0.08);
+  --glass-hi: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 12px 32px -8px rgb(38 40 47 / 0.2);
+  --glass-solid: #f7f7f8;
+  --sheet-bg: rgb(247 247 248 / 0.9);
+  --tab-ind: rgb(142 199 8 / 0.14);
+  --tab-ink: #65676c;
+  --tab-active: #608706;
+  --tab-icon: #7eb107;
+  --hero-bg:
+    radial-gradient(60% 70% at 96% -6%, rgb(206 249 106 / 0.4), transparent 72%),
+    radial-gradient(55% 55% at -8% 110%, rgb(143 203 224 / 0.22), transparent 72%),
+    #fbfbfc;
+  --hero-line: rgb(23 23 25 / 0.05);
+  --rim: linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(126 177 7 / 0.12) 40%, rgb(23 23 25 / 0.04));
+  --hero-shadow: inset 0 1px 0 #ffffff, 0 20px 40px -24px rgb(126 177 7 / 0.3);
+  --hero-num: #171719;
+  --num-glow: none;
+  --dot-miss: rgb(23 23 25 / 0.1);
+  --dot-pre: rgb(23 23 25 / 0.22);
+  --ring-track: rgb(126 177 7 / 0.2);
+  --tring-track: rgb(126 177 7 / 0.14);
+  --ring-grad: conic-gradient(from 0deg, #7eb107, #c3f749 50%, #7eb107);
+  --ring-glow: none;
+  --clock-grad: linear-gradient(180deg, #171719 30%, #7eb107 100%);
+  --clock-solid: #25272e;
+  --now-bg: #fbfbfc;
+  --now-wash: rgb(206 249 106 / 0.22);
+  --now-border: linear-gradient(135deg, #c3f749, #7eb107);
+  --now-shadow: 0 18px 40px -22px rgb(126 177 7 / 0.35);
+  --now-ico: rgb(206 249 106 / 0.25);
+  --done-border: linear-gradient(135deg, #b3f518, #7eb107);
+  --halo-1: rgb(206 249 106 / 0.45);
+  --halo-2: rgb(206 249 106 / 0.1);
+  --pip-off: #171719;
+  --live: #7eb107;
+  --warn-ink: #628a06;
+  --fig-tile: radial-gradient(90% 120% at 50% 0%, rgb(195 247 73 / 0.2), transparent 70%), #121213;
+  --leaf-1: #c3f749;
+  --leaf-2: #8cc508;
+  --leaf-3: #4f7a45;
+  --branch: #3e3f43;
+  --quote-mark: #8cc508;
+  --toast-bg: rgb(23 23 25 / 0.9);
+  --toast-ink: #ecedef;
+  --scrim: rgb(23 23 25 / 0.35);
+  --cell-miss: rgb(23 23 25 / 0.07);
+  --cell-min: #d3f978;
+  --target: #a8381f;
+  --target-bg: #e7e8ee;
+  --done-tile: rgb(142 199 8 / 0.12);
+  --done-ink: #6f9c06;
+  --banner-warn: rgb(118 165 7 / 0.07);
+  --dial-glow: 0 30px 60px -36px rgb(126 177 7 / 0.35);
+  --cell-full: linear-gradient(135deg, #9ddc09, #6f9c06);
+  --cell-line: rgb(23 23 25 / 0.12);
+  --title-grad: linear-gradient(180deg, #171719 45%, #6f9c06 100%);
+  --ink: #171719;
+  --ink-2: rgb(23 23 25 / 0.1);
+  --hair: rgb(23 23 25 / 0.08);
+  --hair-strong: rgb(23 23 25 / 0.24);
+  --edge: rgb(23 23 25 / 0.06);
+  --edge-2: rgb(23 23 25 / 0.16);
+  --rule: rgb(23 23 25 / 0.08);
+  --row: rgb(23 23 25 / 0.025);
+  --tick: rgb(23 23 25 / 0.2);
+  --balloon-ink: #171719;
+  --hero-chip: rgb(255 255 255 / 0.55);
+  --hero-chip-line: rgb(23 23 25 / 0.06);
+}
+
+/* ——— Jetons : nuit (par défaut), et le lecteur de séance, toujours sombre ——— */
+:root[data-theme="dark"],
+.player {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --surface: #121213;
+  --surface-2: #1a1a1b;
+  --line: #252527;
+  --text: #ecedef;
+  --text-2: #c4c6ca;
+  --muted: #909196;
+  --accent: #d0f971;
+  --accent-2: #e1fba3;
+  --accent-ink: #101114;
+  --accent-soft: rgb(208 249 113 / 0.14);
+  --gold: #dafa8d;
+  --warn: #d2f977;
+  --warn-soft: #1c1e22;
+  --pos: #9cc38f;
+  --neg: #e8806a;
+  --miss: #1b1b1c;
+  --series-1: #d0f971;
+  --series-raw: #626366;
+  --cat-1: #d0f971; --cat-2: #8fcbe0; --cat-3: #9cc38f; --cat-4: #d79ab0;
+  --hero-a: #d0f971; --hero-b: #e1fba3; --hero-c: #8fcbe0;
+  --violet: #d0f971;
+  --wo-A: #a3c493;
+  --wo-B: #8fcbe0;
+  --wo-C: #d3f978;
+  --wo-M: #c9a7c4;
+  --wo-P: #d8fa89;
+  --av-aura: #d0f971;
+  --tone: rgb(208 249 113 / 0.1);
+  --tone-2: rgb(208 249 113 / 0.16);
+  --tone-3: rgb(208 249 113 / 0.28);
+  --metal: linear-gradient(135deg, #dbfa91, #baf62c);
+  --metal-h: linear-gradient(90deg, #baf62c, #dbfa91);
+  --card-bg: rgb(236 238 244 / 0.04);
+  --dial: radial-gradient(circle at 50% 40%, #1a1a1c 0%, #121213 60%, #0c0c0d 100%);
+  --dot-bg: rgb(236 238 244 / 0.06);
+  --glass: rgb(18 19 20 / 0.62);
+  --sky-1: rgb(195 247 73 / 0.3);
+  --sky-2: rgb(143 203 224 / 0.08);
+  --sky-3: rgb(225 251 163 / 0.08);
+  --sky-4: transparent;
+  --grad-cta: linear-gradient(135deg, #defb9c 0%, #c7f856 50%, #b7f624 100%);
+  --grad-data: linear-gradient(90deg, #baf62c, #dbfa91);
+  --cta-shadow: 0 10px 28px -14px rgb(199 248 86 / 0.6), inset 0 1px 0 rgb(233 235 242 / 0.5);
+  --track: rgb(236 238 244 / 0.1);
+  --card: rgb(236 238 244 / 0.04);
+  --card-quiet: rgb(236 238 244 / 0.028);
+  --card-line: rgb(230 233 240 / 0.08);
+  --card-hi: inset 0 1px 0 rgb(236 238 244 / 0.05);
+  --tile: rgb(236 238 244 / 0.055);
+  --chip: rgb(236 238 244 / 0.08);
+  --chip-press: rgb(236 238 244 / 0.14);
+  --divider: rgb(230 233 240 / 0.07);
+  --input-bg: rgb(236 238 244 / 0.05);
+  --input-line: rgb(230 233 240 / 0.12);
+  --seg-on: rgb(208 249 113 / 0.16);
+  --seg-on-line: rgb(208 249 113 / 0.45);
+  --seg-on-ink: #f4f5f9;
+  --glass-bg: rgb(20 20 21 / 0.84);
+  --glass-solid: #141516;
+  --sheet-bg: rgb(20 20 21 / 0.88);
+  --tab-ind: rgb(208 249 113 / 0.16);
+  --tab-ink: #8c8d91;
+  --tab-active: #ecedef;
+  --tab-icon: #d0f971;
+  --hero-bg:
+    radial-gradient(75% 60% at 100% -10%, rgb(195 247 73 / 0.26), transparent 70%),
+    radial-gradient(60% 50% at -10% 110%, rgb(143 203 224 / 0.08), transparent 70%),
+    #0e0e0f;
+  --rim: linear-gradient(170deg, rgb(227 230 238 / 0.2), rgb(236 238 244 / 0.04) 50%, rgb(208 249 113 / 0.12));
+  --hero-shadow: inset 0 1px 0 rgb(236 238 244 / 0.08), 0 30px 60px -36px rgb(195 247 73 / 0.35);
+  --num-glow: 0 0 28px rgb(208 249 113 / 0.25);
+  --dot-miss: rgb(236 238 244 / 0.12);
+  --ring-grad: conic-gradient(from 0deg, #baf62c, #dbfa91 45%, #e8fcba 60%, #baf62c);
+  --ring-glow: drop-shadow(0 0 5px rgb(208 249 113 / 0.35));
+  --clock-grad: linear-gradient(180deg, #f4f5f9 30%, #e1fba3 100%);
+  --clock-solid: #ecedef;
+  --now-bg: #101011;
+  --now-wash: rgb(195 247 73 / 0.16);
+  --now-border: linear-gradient(135deg, #dbfa91, #baf62c 60%, #8fcbe0);
+  --now-shadow: 0 18px 44px -24px rgb(195 247 73 / 0.55);
+  --now-ico: rgb(208 249 113 / 0.16);
+  --done-border: linear-gradient(135deg, #dbfa91, #baf62c);
+  --halo-1: rgb(195 247 73 / 0.3);
+  --halo-2: rgb(143 203 224 / 0.06);
+  --live: #d0f971;
+  --warn-ink: #d2f977;
+  --fig-tile: radial-gradient(90% 120% at 50% 0%, rgb(195 247 73 / 0.14), transparent 70%), #0e0e0f;
+  --leaf-1: #c3f749;
+  --leaf-2: #d2f975;
+  --leaf-3: #a3c493;
+  --branch: #dadbdf;
+  --quote-mark: #d0f971;
+  --toast-bg: rgb(25 25 27 / 0.88);
+  --toast-ink: #ecedef;
+  --cell-miss: rgb(236 238 244 / 0.08);
+  --cell-min: rgb(208 249 113 / 0.55);
+  --target: #f0a08c;
+  --target-bg: rgb(224 90 67 / 0.14);
+  --done-tile: rgb(208 249 113 / 0.16);
+  --done-ink: #e1fba3;
+  --banner-warn: rgb(210 249 119 / 0.07);
+  --dial-glow: 0 30px 70px -40px rgb(195 247 73 / 0.5);
+  --dial-sheen: radial-gradient(70% 45% at 50% 12%, rgb(236 238 244 / 0.06), transparent 70%);
+  --cell-full: linear-gradient(135deg, #dbfa91, #baf62c);
+  --cell-line: rgb(230 233 240 / 0.12);
+  --title-grad: linear-gradient(180deg, #f4f5f9 40%, #e8fcb9 100%);
+}
+
+/* Thème « auto » d'un téléphone en mode sombre : mêmes jetons de nuit. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0a0b;
+    --surface: #121213;
+    --surface-2: #1a1a1b;
+    --line: #252527;
+    --text: #ecedef;
+    --text-2: #c4c6ca;
+    --muted: #909196;
+    --accent: #d0f971;
+    --accent-2: #e1fba3;
+    --accent-ink: #101114;
+    --accent-soft: rgb(208 249 113 / 0.14);
+    --gold: #dafa8d;
+    --warn: #d2f977;
+    --warn-soft: #1c1e22;
+    --pos: #9cc38f;
+    --neg: #e8806a;
+    --miss: #1b1b1c;
+    --series-1: #d0f971;
+    --series-raw: #626366;
+    --cat-1: #d0f971; --cat-2: #8fcbe0; --cat-3: #9cc38f; --cat-4: #d79ab0;
+    --hero-a: #d0f971; --hero-b: #e1fba3; --hero-c: #8fcbe0;
+    --violet: #d0f971;
+    --wo-A: #a3c493;
+    --wo-B: #8fcbe0;
+    --wo-C: #d3f978;
+    --wo-M: #c9a7c4;
+    --wo-P: #d8fa89;
+    --av-aura: #d0f971;
+    --tone: rgb(208 249 113 / 0.1);
+    --tone-2: rgb(208 249 113 / 0.16);
+    --tone-3: rgb(208 249 113 / 0.28);
+    --metal: linear-gradient(135deg, #dbfa91, #baf62c);
+    --metal-h: linear-gradient(90deg, #baf62c, #dbfa91);
+    --card-bg: rgb(236 238 244 / 0.04);
+    --dial: radial-gradient(circle at 50% 40%, #1a1a1c 0%, #121213 60%, #0c0c0d 100%);
+    --dot-bg: rgb(236 238 244 / 0.06);
+    --glass: rgb(18 19 20 / 0.62);
+    --sky-1: rgb(195 247 73 / 0.3);
+    --sky-2: rgb(143 203 224 / 0.08);
+    --sky-3: rgb(225 251 163 / 0.08);
+    --sky-4: transparent;
+    --grad-cta: linear-gradient(135deg, #defb9c 0%, #c7f856 50%, #b7f624 100%);
+    --grad-data: linear-gradient(90deg, #baf62c, #dbfa91);
+    --cta-shadow: 0 10px 28px -14px rgb(199 248 86 / 0.6), inset 0 1px 0 rgb(233 235 242 / 0.5);
+    --track: rgb(236 238 244 / 0.1);
+    --card: rgb(236 238 244 / 0.04);
+    --card-quiet: rgb(236 238 244 / 0.028);
+    --card-line: rgb(230 233 240 / 0.08);
+    --card-hi: inset 0 1px 0 rgb(236 238 244 / 0.05);
+    --tile: rgb(236 238 244 / 0.055);
+    --chip: rgb(236 238 244 / 0.08);
+    --chip-press: rgb(236 238 244 / 0.14);
+    --divider: rgb(230 233 240 / 0.07);
+    --input-bg: rgb(236 238 244 / 0.05);
+    --input-line: rgb(230 233 240 / 0.12);
+    --seg-on: rgb(208 249 113 / 0.16);
+    --seg-on-line: rgb(208 249 113 / 0.45);
+    --seg-on-ink: #f4f5f9;
+    --glass-bg: rgb(20 20 21 / 0.84);
+    --glass-solid: #141516;
+    --sheet-bg: rgb(20 20 21 / 0.88);
+    --tab-ind: rgb(208 249 113 / 0.16);
+    --tab-ink: #8c8d91;
+    --tab-active: #ecedef;
+    --tab-icon: #d0f971;
+    --hero-bg:
+      radial-gradient(75% 60% at 100% -10%, rgb(195 247 73 / 0.26), transparent 70%),
+      radial-gradient(60% 50% at -10% 110%, rgb(143 203 224 / 0.08), transparent 70%),
+      #0e0e0f;
+    --rim: linear-gradient(170deg, rgb(227 230 238 / 0.2), rgb(236 238 244 / 0.04) 50%, rgb(208 249 113 / 0.12));
+    --hero-shadow: inset 0 1px 0 rgb(236 238 244 / 0.08), 0 30px 60px -36px rgb(195 247 73 / 0.35);
+    --num-glow: 0 0 28px rgb(208 249 113 / 0.25);
+    --dot-miss: rgb(236 238 244 / 0.12);
+    --ring-grad: conic-gradient(from 0deg, #baf62c, #dbfa91 45%, #e8fcba 60%, #baf62c);
+    --ring-glow: drop-shadow(0 0 5px rgb(208 249 113 / 0.35));
+    --clock-grad: linear-gradient(180deg, #f4f5f9 30%, #e1fba3 100%);
+    --clock-solid: #ecedef;
+    --now-bg: #101011;
+    --now-wash: rgb(195 247 73 / 0.16);
+    --now-border: linear-gradient(135deg, #dbfa91, #baf62c 60%, #8fcbe0);
+    --now-shadow: 0 18px 44px -24px rgb(195 247 73 / 0.55);
+    --now-ico: rgb(208 249 113 / 0.16);
+    --done-border: linear-gradient(135deg, #dbfa91, #baf62c);
+    --halo-1: rgb(195 247 73 / 0.3);
+    --halo-2: rgb(143 203 224 / 0.06);
+    --live: #d0f971;
+    --warn-ink: #d2f977;
+    --fig-tile: radial-gradient(90% 120% at 50% 0%, rgb(195 247 73 / 0.14), transparent 70%), #0e0e0f;
+    --leaf-1: #c3f749;
+    --leaf-2: #d2f975;
+    --leaf-3: #a3c493;
+    --branch: #dadbdf;
+    --quote-mark: #d0f971;
+    --toast-bg: rgb(25 25 27 / 0.88);
+    --toast-ink: #ecedef;
+    --cell-miss: rgb(236 238 244 / 0.08);
+    --cell-min: rgb(208 249 113 / 0.55);
+    --target: #f0a08c;
+    --target-bg: rgb(224 90 67 / 0.14);
+    --done-tile: rgb(208 249 113 / 0.16);
+    --done-ink: #e1fba3;
+    --banner-warn: rgb(210 249 119 / 0.07);
+    --dial-glow: 0 30px 70px -40px rgb(195 247 73 / 0.5);
+    --dial-sheen: radial-gradient(70% 45% at 50% 12%, rgb(236 238 244 / 0.06), transparent 70%);
+    --cell-full: linear-gradient(135deg, #dbfa91, #baf62c);
+    --cell-line: rgb(230 233 240 / 0.12);
+    --title-grad: linear-gradient(180deg, #f4f5f9 40%, #e8fcb9 100%);
+  }
+}
+
+/* ——— Bonshommes : peau claire, muscle rouge, baskets néon, gestes en
+   bleu glacé, silhouette d'arrivée discrète, parallettes en bois, élastique vert
+   sauge (le repos garde ses teintes) ——— */
+:root:root:root, :root .player, :root .player-fig {
+  --figure: #ebecee;
+  --figure-far: #aeafb3;
+  --figure-focus: #e05a43;
+  --figure-focus-far: #a63d2b;
+  --effort: #e05a43;
+  --rest: #8fcbe0;
+  --fig-line: #0b0b0c;
+  --fig-shoe: #c3f749;
+  --fig-shoe-far: #8cc508;
+  --fig-sole: #e4e5e8;
+  --fig-sole-far: #989a9f;
+  --fig-ghost: #18181a;
+  --fig-ghost-edge: #8c8d91;
+  --fig-band: #a3c493;
+  --figure-move: #8fcbe0;
+}
+.fig .fig-par rect { fill: #8f6a4e; }
+.fig .fig-bar rect { fill: #8e8f93; }
+
+/* ——— Règles aux couleurs écrites en dur ——— */
+::selection { background: rgb(208 249 113 / 0.35); color: var(--text); }
+
+/* cartes vedettes : la lueur du coin passe au néon */
+:root:root .card.program-hero,
+:root:root .card.money-hero {
+  background:
+    radial-gradient(70% 90% at 100% 0%, var(--tone-2), transparent 70%),
+    var(--card);
+}
+
+/* Ton double : anneau néon sur son disque de nuit */
+.avatar-btn, .avatar-big, .hub-avatar { --accent: #d0f971; --accent-2: #e1fba3; --bg: #0f0f10; }
+.av-ground { fill: rgb(208 249 113 / 0.25); }
+
+/* Salle : la séance du jour s'éclaire au néon (sa lettre garde la couleur de la séance) */
+:root:root .card.gym-hero {
+  background:
+    radial-gradient(90% 70% at 50% 46%, var(--tone), transparent 72%),
+    radial-gradient(70% 90% at 100% 0%, rgb(195 247 73 / 0.12), transparent 70%),
+    var(--card) !important;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--card-line));
+}
+.gym-hero .eyebrow { color: var(--accent); }
+.hub-stage { box-shadow: inset 0 0 0 1px var(--divider), 0 18px 40px -26px color-mix(in srgb, var(--accent) 70%, transparent); }
+.record b { color: var(--text); }
+:root:root .card.today-workout {
+  background:
+    radial-gradient(80% 100% at 0% 0%, var(--tone), transparent 70%),
+    var(--card) !important;
+}
+
+/* Mur des records : des plaques gravées, liseré néon, vissées au mur */
+:root .record {
+  position: relative;
+  background: linear-gradient(150deg, #1e1f21, #111112 60%, #171719);
+  box-shadow: inset 0 0 0 1px rgb(208 249 113 / 0.3), inset 0 1px 0 rgb(227 230 238 / 0.12), 0 10px 22px -14px rgb(0 0 0 / 0.8);
+  color: #dadbdf;
+}
+.record b {
+  background: linear-gradient(180deg, #e8fcba, #cef96a 55%, #9ddc09);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.record .rec-unit { color: #909196; }
+.record small { color: #c4c6ca; }
+.record::before, .record::after {
+  content: ""; position: absolute; top: 7px; width: 4px; height: 4px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e8fcba, #84b908);
+}
+.record::before { left: 7px; }
+.record::after { right: 7px; }
+/* plaque neuve : record battu ces 3 derniers jours, elle brille */
+:root .record.fresh {
+  background: linear-gradient(150deg, #2a2b30, #141517 60%, #1e1f23);
+  box-shadow: inset 0 0 0 1px rgb(224 251 160 / 0.8), inset 0 1px 0 rgb(227 230 238 / 0.25), 0 0 0 1px rgb(208 249 113 / 0.22), 0 12px 28px -12px rgb(208 249 113 / 0.6);
+}
+.record .rec-new { background: linear-gradient(180deg, #e8fcba, #cef96a 60%, #b7f624); color: #101114; box-shadow: 0 4px 10px -4px rgb(208 249 113 / 0.8); }
+/* … et dans le lecteur : la même plaque, en grand, vissée comme celles du mur */
+.plaque-new {
+  background: linear-gradient(150deg, #2a2b30, #111113 58%, #1e1f23);
+  box-shadow: inset 0 0 0 1px rgb(224 251 160 / 0.75), inset 0 1px 0 rgb(227 230 238 / 0.22), 0 0 0 1px rgb(208 249 113 / 0.2), 0 16px 34px -14px rgb(208 249 113 / 0.65);
+  color: #dadbdf;
+}
+.plaque-new::before, .plaque-new::after {
+  content: ""; position: absolute; top: 8px; width: 5px; height: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e8fcba, #84b908);
+}
+.plaque-new::before { left: 8px; }
+.plaque-new::after { right: 8px; }
+.plaque-new .pn-tag { color: #e7fcb8; }
+.plaque-new .pn-val {
+  background: linear-gradient(180deg, #dee1ea, #d3f978 55%, #9ddc09);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.plaque-new .pn-val small { -webkit-text-fill-color: #b4b6bd; }
+.plaque-new .pn-name { color: #c4c6ca; }
+.plaque-new .pn-name strong { color: #e8fcba; }
+.plaque-new .pn-shine { background: linear-gradient(90deg, transparent, rgb(236 238 244 / 0.42), transparent); }
+
+/* Titres et gros chiffres : très gras et serrés (Avenir Next Condensed, déjà
+   dans l'iPhone, rien à télécharger ; ailleurs, la police du téléphone en gras) */
+:root { --display: "Avenir Next Condensed", "Arial Narrow", var(--sans); }
+.page-head h1, .gym-hero h2, .lesson-title, .card-head h2, .player-main h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; }
+.page-head h1 { font-size: 2.6rem; letter-spacing: -0.02em; }
+.big, .me-val b, .record b, .pn-val, .player .clock.huge, .ring-txt, .pomo-clock, .clock { font-family: var(--display); font-weight: 800; font-stretch: condensed; }
+.player .clock.huge { letter-spacing: -0.02em; }
+.eyebrow, .player .phase { letter-spacing: 0.16em; font-weight: 800; }
+
+/* Leçons : le point de l'étape en cours brille en néon */
+.node.open .node-dot, .node.current .node-dot {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Message : verre sombre, liseré néon */
+:root:root #toast {
+  border-color: rgb(208 249 113 / 0.3);
+  box-shadow: inset 0 1px 0 rgb(236 238 244 / 0.12), 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 0 30px -12px rgb(195 247 73 / 0.45);
+}
+
+/* Livres : couvertures en cuir (bordeaux, marine, vert forêt, cognac), filet cuivré */
+.tone-0 .book { --c1: #6e2b2b; --c2: #240d0d; --c3: rgb(208 249 113 / 0.22); }
+.tone-1 .book { --c1: #22384f; --c2: #0b141e; --c3: rgb(143 203 224 / 0.2); }
+.tone-2 .book { --c1: #2f4a36; --c2: #0e1a12; --c3: rgb(163 196 147 / 0.22); }
+.tone-3 .book { --c1: #7fb307; --c2: #17191f; --c3: rgb(225 251 163 / 0.24); }
+.book-rule { background: linear-gradient(90deg, #dbfa91, #baf62c); }
+.book-star { color: #e1fba3; }
+
+/* Fête (seulement quand les mouvements sont permis) : confettis cuivre, crème,
+   sable et bleu glacé ; la chaîne +1 brille en néon */
+.confetti i { background: #d0f971 !important; }
+.confetti i:nth-child(4n) { background: #8fcbe0 !important; }
+.confetti i:nth-child(4n + 1) { background: #dfe1e8 !important; }
+.confetti i:nth-child(4n + 2) { background: #d8fa89 !important; }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.22); text-shadow: 0 0 24px rgb(208 249 113 / 0.9); } 100% { transform: scale(1); } }
+
+/* ——— Lecteur de séance : une lueur par phase ——— */
+/* effort : lime ; repos : bleu glacé ; échauffement : jaune ; fin : lime */
+:root .player, :root .player.work {
+  --fill: #d0f971; --phase-ink: #e7fcb8; --phase-tint: rgb(208 249 113 / 0.16);
+  background:
+    radial-gradient(110% 52% at 50% -10%, rgb(195 247 73 / 0.36), transparent 72%),
+    #0a0a0b;
+}
+:root .player.rest, :root .player.calm {
+  --fill: #8fcbe0; --phase-ink: #bfe6f2; --phase-tint: rgb(143 203 224 / 0.16);
+  background:
+    radial-gradient(110% 52% at 50% -10%, rgb(143 203 224 / 0.26), transparent 72%),
+    #070b0d;
+}
+:root .player.warm, :root .player.prep {
+  --phase-ink: #e8fcba; --phase-tint: rgb(216 250 137 / 0.16);
+  background:
+    radial-gradient(110% 55% at 50% -8%, rgb(216 250 137 / 0.22), transparent 72%),
+    #0a0a0b;
+}
+:root .player.warm { --fill: #d8fa89; }
+.player .eyebrow { color: #e7fcb8; } /* « Séance terminée » : lime */
+:root .player.prep { --fill: #d0f971; --phase-ink: #e7fcb8; --phase-tint: rgb(208 249 113 / 0.16); }
+:root .player.done {
+  background:
+    radial-gradient(110% 55% at 50% -8%, rgb(195 247 73 / 0.38), transparent 72%),
+    #0a0a0b;
+}
+
+/* ——— Réglage fin du néon : lime plus électrique, corail pour les records ——— */
+:root[data-theme="dark"], .player {
+  --accent: #c8ff3d; --accent-2: #e2ff9a; --accent-ink: #0b0d05;
+  --accent-soft: rgb(200 255 61 / 0.13);
+  --coral: #ff6b5a;
+  --grad-cta: linear-gradient(135deg, #e2ff7a 0%, #c8ff3d 45%, #9be41a 100%);
+  --cta-shadow: 0 10px 30px -12px rgb(200 255 61 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --tab-icon: #c8ff3d;
+  --confetti-1: #c8ff3d; --confetti-2: #8fcbe0; --confetti-3: #ffffff; --confetti-4: #ff6b5a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #c8ff3d; --accent-2: #e2ff9a; --accent-ink: #0b0d05;
+    --accent-soft: rgb(200 255 61 / 0.13);
+    --grad-cta: linear-gradient(135deg, #e2ff7a 0%, #c8ff3d 45%, #9be41a 100%);
+    --cta-shadow: 0 10px 30px -12px rgb(200 255 61 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
+    --tab-icon: #c8ff3d;
+  }
+}
+:root, :root[data-theme="light"] {
+  --accent: #3f6b00; --accent-2: #3f6b00; --accent-ink: #ffffff; --tab-icon: #3f6b00; --seg-on-ink: #2c4c00;
+  --grad-cta: linear-gradient(135deg, #5a9400 0%, #3f6b00 100%);
+  --coral: #d9442f;
+  --confetti-1: #7cc400; --confetti-2: #2f8fb0; --confetti-3: #171719; --confetti-4: #e2553f;
+}
+.record .rec-new { background: var(--coral); color: #ffffff; box-shadow: 0 4px 12px -4px rgb(255 107 90 / 0.8); }
+.plaque-new .pn-tag { color: var(--coral, #ff6b5a); }
+.me-tile .me-ico { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+:root[data-theme="dark"] .me-tile:first-child, :root[data-theme="dark"] .me-tile:nth-child(2) { border-color: color-mix(in srgb, var(--accent) 22%, var(--card-line)); }

@@ -38,6 +38,7 @@ import { rivalStatus } from './rival.js';
 import { binder } from './binder.js';
 import { deficitSummary } from './deficit.js';
 import { clin, ghostHere, ghostZone } from './clins.js';
+import { ME_GROUPS, meSummary } from './me.js';
 import { BODY_LESSONS, bodyDone, bodyScore } from './body.js';
 import { SLOTS, gearStats, gearStatus, wornGear, wearGear, newGear } from './outfit.js';
 import { challengeStatus, updateChallenges, challengeNews } from './challenges.js';
@@ -140,7 +141,7 @@ function applyTheme() {
   if (t === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0a09' : '#f3eee7');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a0a0b' : '#ebecef');
 }
 applyTheme();
 const save = () => {
@@ -192,24 +193,36 @@ function toast(msg, ms = 3200) {
   }, ms);
 }
 
-function celebrate(msg) {
-  toast(msg);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+// Une gerbe de confettis aux couleurs du thème (celles de css/neon.css) :
+// d'un point (un record, un bouton) ou du centre de l'écran (fin de séance).
+function burst(from, count = 36) {
+  if (reduceMotion()) return;
+  const r = from?.getBoundingClientRect?.();
+  const x = r ? r.left + r.width / 2 : innerWidth / 2;
+  const y = r ? r.top + r.height / 2 : innerHeight * 0.38;
   const box = document.createElement('div');
-  box.className = 'confetti';
-  const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6'];
-  for (let i = 0; i < 40; i++) {
+  box.className = 'confetti burst';
+  for (let i = 0; i < count; i++) {
     const c = document.createElement('i');
-    c.style.left = `${Math.random() * 100}%`;
-    c.style.background = colors[i % colors.length];
-    c.style.animationDelay = `${Math.random() * 0.3}s`;
-    c.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`);
-    c.style.setProperty('--rot', `${Math.random() * 720}deg`);
+    const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+    const v = 70 + Math.random() * (r ? 70 : 150);
+    c.style.left = `${x}px`;
+    c.style.top = `${y}px`;
+    c.style.setProperty('--bx', `${Math.cos(a) * v}px`);
+    c.style.setProperty('--by', `${Math.sin(a) * v - 40}px`);
+    c.style.setProperty('--rot', `${(Math.random() - 0.5) * 900}deg`);
+    c.style.animationDelay = `${Math.random() * 0.06}s`;
     box.appendChild(c);
   }
   document.body.appendChild(box);
+  setTimeout(() => box.remove(), 1500);
+}
+
+function celebrate(msg) {
+  toast(msg);
+  if (reduceMotion()) return;
+  burst(null, 56);
   navigator.vibrate?.([30, 40, 30]);
-  setTimeout(() => box.remove(), 2200);
 }
 
 // Copie dans le presse-papiers (rien ne sort de l'appareil). Si le navigateur
@@ -1616,7 +1629,7 @@ function renderPlayer() {
     </div>
     <div class="player-ctrl">
       <button class="ctrl" data-act="player-prev" aria-label="Étape précédente">◀︎</button>
-      <button class="ctrl main" data-act="player-toggle" aria-label="${player.endAt ? 'Pause' : 'Reprendre'}">${player.endAt ? '❚❚' : '▶︎'}</button>
+      <button class="ctrl main" data-act="player-toggle" aria-label="${player.endAt ? 'Pause' : 'Reprendre'}"><svg class="ctrl-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="cr-bg" cx="50" cy="50" r="47" pathLength="100"/><circle class="cr-fg" id="player-ring" cx="50" cy="50" r="47" pathLength="100" style="stroke-dashoffset:${(100 * (1 - player.remaining / s.secs)).toFixed(2)}"/></svg>${player.endAt ? '❚❚' : '▶︎'}</button>
       <button class="ctrl" data-act="player-next" aria-label="Étape suivante">▶︎</button>
     </div>
     <button class="btn ghost small player-stop" data-act="player-stop">Arrêter la séance</button>
@@ -1716,8 +1729,30 @@ function viewMe() {
   const onMoney = currentTab() === 'argent';
   const sub = onMoney ? 'argent' : ME_TABS.some(([id]) => id === state.ui.meTab) ? state.ui.meTab : 'programme';
   const body = { boussole: viewCompass, programme: viewProgram, bilan: viewReview, argent: money.view, livres: viewBooks, reglages: viewSettings }[sub]();
+  const label = Object.fromEntries(ME_TABS);
   // depuis #argent, les autres sous-onglets ramènent sur #moi
-  return `<nav class="subtabs six">${ME_TABS.map(([id, label]) => `<button class="${sub === id ? 'on' : ''}" data-act="me-tab" data-id="${id}"${onMoney && id !== 'argent' ? ' data-go="moi"' : ''}>${label}</button>`).join('')}</nav>${body}`;
+  const btn = (id, extra = '') => `<button class="${sub === id ? 'on' : ''}${extra}" data-act="me-tab" data-id="${id}"${onMoney && id !== 'argent' ? ' data-go="moi"' : ''} aria-pressed="${sub === id}">${id === 'reglages' ? `${icon('sliders')}<span class="sr-only">${label[id]}</span>` : label[id]}</button>`;
+  // rangé par thème : l'essentiel en haut, puis « Ton cap » et « Tes ressources », Réglages au bout
+  return `${meEssentials()}
+  <nav class="me-nav" aria-label="Moi">
+    ${ME_GROUPS.map((g) => `<div class="me-group"><small>${g.label}</small><div class="subtabs me-tabs n${g.tabs.length}">${g.tabs.map((id) => btn(id)).join('')}</div></div>`).join('')}
+    <div class="me-group me-gear"><small>Réglages</small><div class="subtabs me-tabs n1">${btn('reglages', ' gear')}</div></div>
+  </nav>${body}`;
+}
+
+// L'essentiel de Moi : 4 chiffres d'un coup d'œil, chacun mène à sa page.
+function meEssentials() {
+  const m = meSummary(state, todayKey());
+  const tile = (go, ico, value, unit, label, sub) => `<button class="me-tile" data-act="me-tab" data-id="${go}" data-go="moi">
+    <span class="me-ico" aria-hidden="true">${icon(ico)}</span>
+    <span class="me-val"><b>${value}</b>${unit ? `<small>${unit}</small>` : ''}</span>
+    <span class="me-label">${label}</span><span class="me-sub">${sub}</span></button>`;
+  return `<section class="me-hero" aria-label="L’essentiel">
+    ${tile('programme', 'calendar', m.week, `/${m.weeks}`, 'Semaine', 'du programme')}
+    ${tile('bilan', 'flame', m.chain, m.chain > 1 ? 'jours' : 'jour', 'Chaîne', `sprint ${m.sprint.number} · jour ${m.sprint.day}/7`)}
+    ${tile('bilan', 'trophy', m.level, '', 'Niveau', `${esc(m.rank)} · ${m.xp.into}/${m.xp.span} XP`)}
+    ${tile('boussole', 'compass', m.compass.done ? m.compass.overall : '—', m.compass.done ? '/100' : '', 'Boussole', m.compass.done ? 'bilan de la semaine' : 'bilan à faire')}
+  </section>`;
 }
 
 // ---------- Boussole ----------
@@ -1866,7 +1901,6 @@ function viewProgram() {
     <ul class="tight">${phase.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
     <p class="hint">Coucher cible ce soir : <strong>${bedGoal(state, today)}</strong>. Le 3ᵉ jour de chaque sprint est un jour minimum prévu.</p>
   </section>
-  ${appsFold()}
   <section class="card">
     <div class="card-head"><h2>Objectifs de la semaine ${next.week}</h2></div>
     <div class="table-wrap"><table class="tests">
@@ -1881,13 +1915,9 @@ function viewProgram() {
       </tbody></table></div>
     <p class="hint">Le coucher vient de « Nuit dernière » (Ma journée, sous la Salle), les pompes et la planche de tes tests de niveau (onglet Salle).</p>
   </section>
-  <section class="card">
-    <div class="card-head"><h2>Les 3 phases</h2></div>
-    ${PHASES.map((p) => `<details ${p === phase ? 'open' : ''}><summary><strong>${esc(p.name)}</strong> · semaines ${p.weeks[0]} à ${p.weeks[1]}</summary><ul class="tight">${p.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></details>`).join('')}
-  </section>
-  <section class="card">
-    <div class="card-head"><h2>Conseils qui marchent</h2></div>
-    <ul class="tight">
+  ${appsFold()}
+  <div class="folds">${fold('phases', icon('map'), 'Les 3 phases', `Tu es en phase ${esc(phase.name)}`, '', PHASES.map((p) => `<details ${p === phase ? 'open' : ''}><summary><strong>${esc(p.name)}</strong> · semaines ${p.weeks[0]} à ${p.weeks[1]}</summary><ul class="tight">${p.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></details>`).join(''))}
+  ${fold('conseils', icon('lightbulb'), 'Conseils qui marchent', 'Sommeil, écran, sport : 7 réflexes', '', `<ul class="tight">
       <li>Chargeur du téléphone dans le salon, réveil à piles dans la chambre.</li>
       <li>10 minutes dehors dans l’heure qui suit le lever.</li>
       <li>Pas de café ni de boisson énergisante après 14 h.</li>
@@ -1895,8 +1925,7 @@ function viewProgram() {
       <li>La veille : tapis déroulé, vêtements de sport sortis, premier focus écrit.</li>
       <li>Après un jour raté : les minimums avant midi, sans rattrapage.</li>
       <li>Mesure plutôt que ressens : poids, écran et coucher se notent.</li>
-    </ul>
-  </section>`;
+    </ul>`)}</div>`;
 }
 
 // Bibliothèque : des couvertures sur des étagères qui défilent. Toucher une
@@ -2100,7 +2129,17 @@ function tick() {
   if (player?.endAt) {
     player.remaining = Math.max(0, Math.ceil((player.endAt - Date.now()) / 1000));
     const c = $('#player-clock');
-    if (c) c.textContent = fmtStep(player.remaining);
+    const txt = fmtStep(player.remaining);
+    if (c && c.textContent !== txt) {
+      c.textContent = txt;
+      // chaque seconde, le chiffre « tombe » en place (animation CSS courte)
+      c.classList.remove('tock');
+      void c.offsetWidth;
+      c.classList.add('tock');
+    }
+    // l'anneau autour du bouton pause se vide à mesure que l'étape avance
+    const rg = $('#player-ring');
+    if (rg) rg.style.strokeDashoffset = (100 * Math.min(1, 1 - (player.endAt - Date.now()) / 1000 / player.steps[player.i].secs)).toFixed(2);
     $('#player-clock')?.classList.toggle('hurry', player.remaining <= 3);
     const fill = $('#player-fill');
     if (fill) fill.style.transform = `scaleY(${Math.min(1, 1 - (player.endAt - Date.now()) / 1000 / player.steps[player.i].secs)})`;
@@ -2295,7 +2334,10 @@ const actions = {
     navigator.vibrate?.(gain !== null ? [12, 60, 18] : 8);
     save();
     renderPlayer();
-    if (gain !== null) say(`Nouveau record : ${value} ${l.goal.unit}.`);
+    if (gain !== null) {
+      say(`Nouveau record : ${value} ${l.goal.unit}.`);
+      burst($('.plaque-new'), 28); // une gerbe sur la plaque neuve
+    }
   },
   // « Corriger » : on remet le record d'avant et on renote
   'reps-undo'(el) {

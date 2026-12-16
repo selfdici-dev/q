@@ -1,0 +1,98 @@
+/* Mouvement et rangement (déc. 2026) : chargé en dernier.
+   - l'écran Moi rangé par thème (l'essentiel en haut, sous-onglets groupés) ;
+   - un retour visuel net à chaque appui ;
+   - des changements d'écran plus vifs ;
+   - le minuteur de séance : anneau autour du bouton pause, chiffre qui tombe en place ;
+   - les célébrations : une gerbe de confettis aux couleurs du thème.
+   Toutes les animations sont rapides (0,1 à 0,4 s, sauf les confettis) et
+   coupées si l'iPhone demande de réduire les animations. Polices système seulement. */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ——— Moi : l'essentiel, 4 tuiles ——— */
+.me-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 14px; }
+.me-tile {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "ico val" "label label" "sub sub";
+  align-items: center; gap: 2px 10px; text-align: left; padding: 14px 14px 12px; min-height: 104px;
+  border-radius: var(--radius, 22px); border: 1px solid var(--card-line, var(--line));
+  background: var(--card, var(--surface)); color: var(--text); box-shadow: var(--card-hi, none), var(--card-shadow, none);
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.me-ico { grid-area: ico; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.me-ico .ico { width: 19px; height: 19px; }
+.me-val { grid-area: val; justify-self: end; display: flex; align-items: baseline; gap: 3px; }
+.me-val b { font-family: var(--display, var(--rounded)); font-size: 2rem; line-height: 1; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.me-val small { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.me-label { grid-area: label; margin-top: 8px; font-weight: 700; font-size: 0.95rem; }
+.me-sub { grid-area: sub; color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+
+/* ——— Moi : sous-onglets groupés par thème ——— */
+.me-nav { display: grid; grid-template-columns: 1fr auto; gap: 8px 8px; margin: 0 0 14px; }
+.me-nav > .me-group:first-child { grid-column: 1 / -1; }
+.me-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.me-group > small { padding-left: 10px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.me-gear > small { visibility: hidden; }
+.subtabs.me-tabs { position: static; display: grid; gap: 3px; padding: 4px; }
+.subtabs.me-tabs.n3 { grid-template-columns: repeat(3, 1fr); }
+.subtabs.me-tabs.n2 { grid-template-columns: repeat(2, 1fr); }
+.subtabs.me-tabs.n1 { grid-template-columns: 44px; }
+.subtabs.me-tabs button { min-height: 40px; padding: 0 4px; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subtabs.me-tabs button.gear { display: grid; place-items: center; padding: 0; }
+.subtabs.me-tabs button.gear .ico { width: 19px; height: 19px; }
+@media (max-width: 360px) { .subtabs.me-tabs button { font-size: 0.72rem; } }
+
+/* ——— Lecteur : anneau du temps autour du bouton pause ——— */
+.ctrl.main { position: relative; overflow: visible; }
+.ctrl-ring { position: absolute; inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); transform: rotate(-90deg); pointer-events: none; }
+.ctrl-ring circle { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+.ctrl-ring .cr-bg { stroke: rgb(255 255 255 / 0.12); }
+.ctrl-ring .cr-fg { stroke: var(--fill, var(--accent)); stroke-dasharray: 100; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--fill, var(--accent)) 70%, transparent)); }
+.player.paused .ctrl-ring .cr-fg { opacity: 0.45; }
+
+/* ——— Confettis : une gerbe, aux couleurs du thème ——— */
+.confetti i { background: var(--confetti-1, var(--accent)) !important; }
+.confetti i:nth-child(4n) { background: var(--confetti-2, var(--accent)) !important; }
+.confetti i:nth-child(4n + 1) { background: var(--confetti-3, var(--text)) !important; }
+.confetti i:nth-child(4n + 2) { background: var(--confetti-4, var(--accent)) !important; }
+.confetti.burst { z-index: 60; }
+.confetti.burst i { width: 7px; height: 12px; margin: -6px 0 0 -3.5px; border-radius: 2px; animation: burst 1.25s cubic-bezier(0.15, 0.7, 0.3, 1) both; }
+.confetti.burst i:nth-child(3n) { width: 8px; height: 8px; border-radius: 50%; }
+.confetti.burst i:nth-child(5n) { width: 4px; height: 16px; }
+@keyframes burst {
+  0% { transform: translate(0, 0) scale(0.3) rotate(0); opacity: 1; }
+  28% { transform: translate(var(--bx), var(--by)) scale(1) rotate(calc(var(--rot) * 0.3)); opacity: 1; }
+  100% { transform: translate(calc(var(--bx) * 1.25), calc(var(--by) + 46vh)) scale(0.9) rotate(var(--rot)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Appui : tout ce qui se touche s'enfonce un peu, tout de suite, et revient vite */
+  .btn, .seg, .chip, .me-tile, .subtabs button, .todo-go, .help-btn, .fold > summary, .day-link, .ctrl {
+    transition: transform 0.16s var(--ease-out, ease-out), background-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
+  }
+  .btn:active, .seg:active, .chip:active, .subtabs button:active, .todo-go:active, .me-tile:active, .fold > summary:active, .day-link:active { transform: scale(0.97); transition-duration: 0.06s; }
+  .ctrl:active { transform: scale(0.92); transition-duration: 0.06s; }
+  #tabs a:active .tab-ico, #tabs a:active svg { transform: scale(0.86); }
+
+  /* Changement d'écran : plus vif (sortie 0,1 s, entrée 0,26 s) */
+  ::view-transition-old(view) { animation-duration: 0.1s; }
+  ::view-transition-new(view) { animation-duration: 0.26s; animation-timing-function: var(--ease-ios, cubic-bezier(0.32, 0.72, 0, 1)); }
+  #view.enter-fwd, #view.enter-back { animation-duration: 0.26s; }
+
+  /* Arrivée sur Moi : les tuiles montent l'une après l'autre */
+  .me-tile { animation: me-in 0.36s var(--ease-out, ease-out) both; }
+  .me-tile:nth-child(2) { animation-delay: 0.03s; }
+  .me-tile:nth-child(3) { animation-delay: 0.06s; }
+  .me-tile:nth-child(4) { animation-delay: 0.09s; }
+  @keyframes me-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+
+  /* Minuteur : chaque seconde, le chiffre tombe en place ; l'anneau file */
+  .player .clock.tock { animation: tock 0.28s var(--ease-out, ease-out); }
+  .player .clock.hurry.tock { animation: tock-hurry 0.5s var(--ease-pop, ease-out); }
+  @keyframes tock { from { transform: translateY(-6px) scale(1.04); opacity: 0.6; } }
+  @keyframes tock-hurry { 0% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  .ctrl-ring .cr-fg { transition: stroke-dashoffset 0.25s linear; }
+
+  /* Fin de séance : le trophée arrive en rebond */
+  .player.done .big-ico, .player.done .end-trophy { animation: win-pop 0.6s var(--ease-pop, ease-out) both; }
+  @keyframes win-pop { 0% { transform: scale(0.3) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.12) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+}

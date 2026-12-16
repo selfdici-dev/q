@@ -1,3 +1,5 @@
+import { MOVES, POSTURE, CALM } from './sport.js';
+
 // Contenu par défaut : habitudes et séances. Tout est modifiable dans l'appli
 // (habitudes) ou ici (séances).
 
@@ -24,7 +26,9 @@ export const DEFAULT_RULES = [
 // ne pas les changer (C et P, retirées, restent dans ton historique : RETIRED).
 // prep (facultatif) : la consigne du départ. star : l'exercice
 // phare, dont le bonhomme représente la séance dans la Salle.
-export const WORKOUTS = [
+// Décembre 2026 : A, B et M sont remplacées par la séance du jour S (sport.js) ;
+// elles restent ici (PAST, dans RETIRED) pour ton historique, tes records et le classeur.
+const PAST = [
   {
     id: 'A',
     star: 'Roue abdominale à genoux (1/2)',
@@ -103,11 +107,33 @@ export const WORKOUTS = [
   },
 ];
 
-// Les séances retirées (décembre 2026) : la C (cardio boxe) et la P (tractions
-// au parc). Tes jours passés les gardent (days[jour].workouts) : leur nom et
+// Les séances retirées (décembre 2026) : A, B et M (entières, voir PAST), la C
+// (cardio boxe) et la P (tractions au parc). Tes jours passés les gardent (days[jour].workouts) : leur nom et
 // leur dépense (met, minutes ≈ sa durée au niveau 2) restent pour les bilans
 // et le déficit ; fixed : la P n'avait pas de niveau.
+// La séance du jour : Cap la compose (sport.js : échauffement posture, circuit
+// poussée, tirage ou épaules, abdos ou gainage, retour au calme). Ses exercices
+// (toutes les étapes, avec leur fourchette) servent au mur des records et au classeur.
+export const SESSION = {
+  id: 'S',
+  star: 'Pompes (sur parallettes)',
+  name: 'S · Séance du jour',
+  met: 4,
+  compose: true,
+  fixed: true, // pas de niveau ni d'échauffement ajouté : elle a les siens (sport.js)
+  desc: '15 min (ou 20 min dans les réglages), sur ton tapis : 3 min de posture (épaules, haut du dos, nuque), un circuit de 3 exercices qui changent à chaque séance (1 poussée, 1 tirage ou épaules, 1 abdos ou gainage), puis 2 min de retour au calme. Toutes tes répétitions réussies : la fois suivante est un peu plus dure.',
+  exercises: MOVES.flatMap((m) => m.steps.map((s) => ({
+    name: s.name, work: 40, target: m.target, why: m.why,
+    cue: s.hold ? `Objectif : 1 tenue jusqu’au bip. ${s.how}` : `Objectif : ${s.min} à ${s.max} ${m.unit}. ${s.how}`,
+  }))).concat(
+    POSTURE.map((x) => ({ name: x.name, work: 30, target: 'Haut du dos, épaules et cou · posture droite', cue: x.cue })),
+    CALM.map((x) => ({ name: x.name, work: 30, target: 'Retour au calme · récupération', cue: x.cue })),
+  ),
+};
+export const WORKOUTS = [SESSION];
+
 export const RETIRED = [
+  ...PAST,
   { id: 'C', name: 'C · Cardio sans saut', met: 7, minutes: 15 },
   { id: 'P', name: 'P · Tractions au parc', met: 3.8, minutes: 15, fixed: true },
 ];
@@ -123,12 +149,12 @@ export function sessionOf(w, variant) {
   return { ...base, ...flemme, fixed: true, variant: 'flemme' };
 }
 
-// Semaine type (choisie par l'utilisateur, revue après un mois) : B trois fois
-// (mardi, jeudi, samedi : 48 h de repos pour chaque muscle), A deux fois (lundi
-// et vendredi : 32 séries d'abdos par semaine suffisent, c'est la sèche qui les
-// montre), posture M le mercredi (à la place de la C, retirée : provisoire, le
-// sport sera revu) et le dimanche. La M reste le minimum de reprise n'importe quel jour.
-export const WEEK_PLAN = { 1: 'A', 2: 'B', 3: 'M', 4: 'B', 5: 'A', 6: 'B', 0: 'M' };
+// Semaine type (décembre 2026) : la séance du jour S le lundi, le mercredi, le
+// vendredi et le dimanche (seuls dimanche et lundi se suivent : les exercices
+// changent d'une séance à l'autre), la course dehors le
+// mardi et le samedi, repos le jeudi (ou une 5e séance si tu en as envie).
+export const WEEK_PLAN = { 1: 'S', 2: 'course', 3: 'S', 4: 'repos', 5: 'S', 6: 'course', 0: 'S' };
+export const PLAN_WORDS = { S: 'Séance', course: 'Course', repos: 'Repos' };
 
 // Échauffement ajouté avant A et B.
 export const WARMUP = [

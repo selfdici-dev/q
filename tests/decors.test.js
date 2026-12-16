@@ -18,16 +18,16 @@ const refsOk = (svg) => [...svg.matchAll(/url\(#([^)]+)\)/g)].every(([, ref]) =>
 
 test('la salle se dessine en entier, avec ses postes et la séance affichée', () => {
   for (const animate of [true, false]) {
-    const svg = hubSVG({ pick: 'B', id: 't-salle', animate });
+    const svg = hubSVG({ pick: 'S', id: 't-salle', animate });
     assert.ok(wellFormed(svg), 'balises mal fermées');
     assert.doesNotMatch(svg, /https?:|<script|\son\w+=|NaN|undefined|Infinity/);
     assert.doesNotMatch(svg, /<image(?! href="img\/(ex|jeu)\/[\w-]+\.webp")/, 'une image qui n’est pas un personnage');
     const all = ids(svg);
     assert.equal(new Set(all).size, all.length, 'identifiant en double');
     assert.ok(refsOk(svg), 'couleur introuvable');
-    assert.match(svg, /SÉANCE B/);
+    assert.match(svg, /SÉANCE S/);
     assert.match(svg, /class="hub-screen"/);
-    assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 3);
+    assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 1); // un seul poste : la séance du jour
     if (!animate) assert.doesNotMatch(svg, /<animate/, 'ça bouge alors qu’on réduit les animations');
   }
   // un seul décor : la salle, même si un ancien choix est encore enregistré

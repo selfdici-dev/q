@@ -4,6 +4,7 @@ import {
   CATS, MOVES, POSTURE, CALM, FORMATS, minutesOf, startOf, levelOf, nextLevel, pickMove, planSession, sessionSteps,
   finishSession, runOf, pace, weekRuns, bodyDue, bodyWeeks, moveById,
 } from '../js/sport.js';
+import { spokenStep } from '../js/logic.js';
 
 test('sport : les exercices par catégorie, sans crunch inversé ni fessiers', () => {
   for (const c of CATS) assert.ok(MOVES.filter((m) => m.cat === c.id).length >= 3, c.id);
@@ -47,6 +48,9 @@ test('sport : 15 min (3 + 10 + 2) ou 20 min (4 + 14 + 2), au minuteur', () => {
   assert.match(work[0].cue, /^Vise \d+ pompes par tour\./);
   assert.equal(work[11].round, 4);
   assert.equal(s15.filter((s) => s.kind === 'rest').at(-1).cue, 'Ensuite : retour au calme');
+  // le coach vocal lit l'objectif ; le retour au calme se dit comme l'échauffement
+  assert.match(spokenStep(work[0], null, null), /Vise \d+ pompes par tour\.$/);
+  assert.equal(spokenStep(s15.at(-1), null, null), 'Respiration 4-6.');
   // pas d'objectif « Objectif : … » : rien à noter à chaque tour (une question à la fin)
   assert.ok(s15.every((s) => !/^Objectif/.test(s.cue)));
 });

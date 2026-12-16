@@ -2,8 +2,7 @@
 // une pièce en biais (isométrique) habillée de son décor (decors.js : murs
 // sombres, écran qui affiche la séance choisie) et une plateforme par séance,
 // chacune avec son matériel et son perso (un personnage de jeu vidéo,
-// heroes.js) : M sur son tapis de yoga, A sur son tapis avec la roue, B sur ses
-// parallettes. Tous s'entraînent (la salle vit) ; le poste choisi s'allume
+// heroes.js) : la séance du jour S sur ses parallettes. Tous s'entraînent (la salle vit) ; le poste choisi s'allume
 // (contour qui pulse, faisceau de lumière, poussières qui montent).
 // Logique pure : une chaîne SVG et les zones à toucher, testées par
 // tests/gym.test.js.
@@ -20,16 +19,15 @@ export { HUB };
 // s'y pose). L'appli l'affiche à la largeur de l'écran.
 export const HUB_VIEW = { x: 0, y: 0, w: HUB.w, h: 452 };
 // couleurs des séances sur le fond sombre de la salle
-export const COLORS = { A: '#9fd08f', B: '#7cc4e4', M: '#c3a3e0' };
+export const COLORS = { S: '#7cc4e4', A: '#9fd08f', B: '#7cc4e4', M: '#c3a3e0' };
 
 // Postes : séance, exercice montré, coin (X, Y) de la plateforme (S × S
-// dalles, PH de haut), échelle du bonhomme. M à gauche, A au milieu, B devant
-// (les séances C et P, et leurs postes, sont retirées).
+// dalles, PH de haut), échelle du bonhomme. Un seul poste depuis décembre
+// 2026 : la séance du jour S, au milieu, sur ses parallettes avec les
+// élastiques (les postes M, A, B, C et P sont retirés avec leurs séances).
 const S = 2.3, PH = 0.14;
 export const STATIONS = [
-  { id: 'M', ex: 'Fente basse (droite)', X: 0.4, Y: 4.3, s: 1.06 },
-  { id: 'A', ex: 'Crunch vélo', X: 2.35, Y: 2.35, s: 1.04 },
-  { id: 'B', ex: 'Pompes (sur parallettes)', X: 4.4, Y: 4.4, s: 1.04 },
+  { id: 'S', ex: 'Pompes (sur parallettes)', X: 3.3, Y: 3.3, s: 1.04 },
 ];
 const center = (st) => [st.X + S / 2, st.Y + S / 2];
 const targetOf = (name) => WORKOUTS.flatMap((w) => w.exercises).find((e) => e.name === name)?.target ?? '';
@@ -121,16 +119,11 @@ function plant(id, x, y, s) {
   return `<g class="hub-plant">${leaf(-5, -20, -35, 1)}${leaf(5, -22, 30, 1.05)}${leaf(-2, -27, -80, 0.9)}${leaf(7, -14, 15, 0.85)}${leaf(-7, -13, -15, 0.85)}<path d="M${r1(x - 5 * s)} ${r1(y - 10 * s)}H${r1(x + 5 * s)}L${r1(x + 4 * s)} ${r1(y)}H${r1(x - 4 * s)}Z" fill="#b8714c"/><rect x="${r1(x - 5.4 * s)}" y="${r1(y - 11 * s)}" width="${r1(10.8 * s)}" height="${r1(1.6 * s)}" rx="${r1(0.6 * s)}" fill="#d08a62"/></g>`;
 }
 
-// Roue abdominale posée au sol.
-function wheel(x, y) {
-  return `<g class="hub-wheel"><circle cx="${r1(x)}" cy="${r1(y - 3.1)}" r="3.3" fill="#3a3532" stroke="#c98059" stroke-width="0.6"/><rect x="${r1(x - 5)}" y="${r1(y - 3.8)}" width="10" height="1.5" rx="0.75" fill="#2a2522"/></g>`;
-}
-
 // La salle entière. pick : poste choisi (son bonhomme bouge si animate) ;
 // id : préfixe des identifiants internes ;
 // phase : le moment de la journée (daylight.js : matin, soir, nuit…) ; le soir
 // tard et la nuit, Fantôme, le loup blanc, dort sur le sol, contre le mur de gauche (clins.js).
-export function hubSVG({ pick = 'A', animate = true, id = 'hub', phase = 'jour' } = {}) {
+export function hubSVG({ pick = 'S', animate = true, id = 'hub', phase = 'jour' } = {}) {
   const u = (n) => `${id}-${n}`;
   // murs, sol, lumière et objets : ceux du décor
   const art = decorArt({ pick, title: shortName(pick), animate, u });
@@ -150,22 +143,15 @@ export function hubSVG({ pick = 'A', animate = true, id = 'hub', phase = 'jour' 
     const pulse = on && animate ? '<animate attributeName="stroke-opacity" values="1;0.45;1" dur="1.8s" repeatCount="indefinite"/>' : '';
     const edge = `<path class="hub-edge" d="M${pts([P(st.X + 0.08, st.Y + 0.08, PH), P(st.X + S - 0.08, st.Y + 0.08, PH), P(st.X + S - 0.08, st.Y + S - 0.08, PH), P(st.X + 0.08, st.Y + S - 0.08, PH)])}Z" fill="none" stroke="${col}" stroke-width="${on ? 1.6 : 0.8}" stroke-opacity="${on ? 1 : 0.5}"${on ? ` filter="url(#${u('glow')})"` : ''}>${pulse}</path>`;
     const plat = `<g class="hub-plat">${box(st.X, st.Y, 0, S, S, PH, art.plat)}${edge}</g>`;
-    const gear = {
-      M: () => flat(cx - 0.9, cy - 0.45, PH + 0.01, 1.8, 0.9, '#7f9f78'),
-      A: () => flat(cx - 0.95, cy - 0.5, PH + 0.01, 1.9, 1.0, '#3a3330', ' stroke="#c98059" stroke-width="0.6"'),
-      B: () => flat(cx - 0.9, cy - 0.55, PH + 0.01, 1.8, 1.1, `url(#${u('wood')})`),
-    }[st.id]();
-    const after = {
-      M: plant(id, ...P(st.X + 0.3, st.Y + 2.0, PH), 1.1),
-      A: wheel(...P(st.X + 1.95, st.Y + 1.7, PH)),
-      B: bands(...P(st.X + 2.1, st.Y + 0.25, PH), 0.9),
-    }[st.id];
+    // le tapis (bois des parallettes), le porte-élastiques et une plante
+    const gear = flat(cx - 0.9, cy - 0.55, PH + 0.01, 1.8, 1.1, `url(#${u('wood')})`);
+    const after = `${bands(...P(st.X + 2.1, st.Y + 0.25, PH), 0.9)}${plant(id, ...P(st.X + 0.3, st.Y + 2.0, PH), 1.1)}`;
     const body = pers ? pers.svg : `<g class="fig" transform="translate(${r1(p.tx)} ${r1(p.ty)}) scale(${st.s})">${p.inner}</g>`;
     return `<g class="hub-st st-${st.id} wo-${st.id}${on ? ' on' : ''}">${plat}${gear}${body}${after}</g>`;
   }).join('');
 
   // faisceau de lumière sur le poste choisi, et des poussières qui y montent
-  const [bx, by] = center(ST[pick] ?? ST.A);
+  const [bx, by] = center(ST[pick] ?? STATIONS[0]);
   const top = P(bx, by, HW + 1.2), left = P(bx - 1.0, by + 1.0, PH), right = P(bx + 1.0, by - 1.0, PH);
   const beam = `<path class="hub-beam" d="M${r1(top[0] - 6)} ${r1(top[1])}L${r1(top[0] + 6)} ${r1(top[1])}L${r1(right[0])} ${r1(right[1])}L${r1(left[0])} ${r1(left[1])}Z" fill="url(#${u('beam')})"/>`;
   const [fx, fy] = P(bx, by, PH);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { daySummary, weekSummary } from '../js/summary.js';
 
-// 2026-10-01 est un jeudi (séance B prévue).
+// 2026-10-01 est un jeudi (repos dans la semaine type ; séance le vendredi 2).
 const S = '2026-10-01';
 const base = () => ({
   settings: { startDate: S, bedtimeTarget: '23:30' },
@@ -35,7 +35,10 @@ test('bilan du jour : habitudes, séance, focus, protéines, grignotages, couche
 test('bilan du jour vide : rien d’inventé, poids absent', () => {
   const text = daySummary(base(), S);
   assert.match(text, /Habitudes : 0\/2 · manque : Lire, Bouger/);
-  assert.match(text, /Séance : pas faite \(prévue : B/);
+  assert.match(text, /Séance : aucune \(prévu : repos\)/);
+  assert.doesNotMatch(text, /Course/);
+  assert.match(daySummary(base(), '2026-10-02'), /Séance : pas faite \(prévue : séance du jour\)/);
+  assert.match(daySummary(base(), '2026-10-03'), /Course : pas notée/);
   assert.match(text, /Focus : aucune session/);
   assert.match(text, /Grignotages : aucun/);
   assert.doesNotMatch(text, /Poids|Nuit dernière/);
@@ -46,7 +49,15 @@ test('bilan du jour : mobilité seule un jour de séance, journée validée', ()
   st.days[S] = { habits: { a: 1, b: 1 }, workouts: ['M'] };
   const text = daySummary(st, S);
   assert.match(text, /Chaîne : 1 jour · journée validée/);
-  assert.match(text, /Séance : mobilité seulement \(prévue : B/);
+  assert.match(text, /Séance : mobilité seulement \(prévu : repos\)/);
+});
+
+test('bilans : la course notée, le jour et la semaine', () => {
+  const st = base();
+  st.days['2026-10-03'] = { run: { min: 30, km: 5 } };
+  st.days['2026-10-06'] = { run: { min: 20 } };
+  assert.match(daySummary(st, '2026-10-03'), /\nCourse : 30 min · 5 km \(6:00 \/km\)\n/);
+  assert.match(weekSummary(st, S, '2026-10-08'), /\nCourses : 2 · 50 min · 5 km\n/);
 });
 
 test('bilan de la semaine : sprint terminé, moyennes et réponses du bilan', () => {
@@ -64,7 +75,7 @@ test('bilan de la semaine : sprint terminé, moyennes et réponses du bilan', ()
   assert.equal(lines[0], 'Mon bilan Cap · sprint 1/12, du jeu. 1 oct. au mer. 7 oct.');
   assert.equal(lines[1], 'Jours validés : 5/7 · sprint réussi ✓');
   assert.equal(lines[2], 'Habitudes : Lire 5/7 · Bouger 5/7');
-  assert.equal(lines[3], 'Séances : 2 sur 5 prévues (A, B) + 2 mobilité');
+  assert.equal(lines[3], 'Séances : 2 sur 4 prévues (A, B) + 2 mobilité');
   assert.equal(lines[4], 'Focus : 3 sessions de 25 min');
   assert.equal(lines[5], 'Protéines : 21 g/jour en moyenne · objectif (120 g) atteint 0 jour sur 7');
   assert.equal(lines[6], 'Grignotages : 3 · déclencheur n° 1 : Ennui (2 fois) · 2 envies résistées');

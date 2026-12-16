@@ -293,13 +293,13 @@ export function spokenStep(step, next, target, noteUnit = '') {
   if (!step) return '';
   const after = next ? sayName(next.name) : '';
   if (step.kind === 'prep') return `Prépare-toi.${after ? ` On commence par ${after}.` : ''}`;
-  if (step.kind === 'warm') return `${sayName(step.name)}.`;
+  if (step.kind === 'warm' || step.kind === 'calm') return `${sayName(step.name)}.`;
   if (step.kind === 'rest') return `${step.name === 'Fin du tour' ? 'Fin du tour' : 'Repos'}.${noteUnit ? ` Note tes ${noteUnit}.` : ''}${after ? ` Ensuite : ${after}.` : ''}`;
   const goal = target?.harder
     ? 'Passe à la version plus dure.'
     : target?.best != null
     ? `Vise ${target.target}, ton record est ${target.best}.`
-    : (/^Objectif : [^.]+\./.exec(step.cue ?? '')?.[0] ?? '').replace(/[()]/g, '');
+    : (/^(?:Objectif : |Vise )[^.]+\./.exec(step.cue ?? '')?.[0] ?? '').replace(/[()]/g, '');
   return `${sayName(step.name)}. ${goal}`.trim();
 }
 
@@ -396,12 +396,12 @@ export function minutesKcal(minutes, met, kg = DEFAULT_WEIGHT) {
 // ---------- Points (XP) et niveaux ----------
 // L'XP est recalculée à partir des données, jamais stockée : impossible de la
 // compter deux fois, et elle suit automatiquement les corrections.
-// challenge : chaque défi de la semaine réussi ; challengeWeek : bonus quand les trois le sont (challenges.js).
+// run : une course notée (autant qu'une séance) ; challenge : chaque défi de la semaine réussi ; challengeWeek : bonus quand les trois le sont (challenges.js).
 // Les jeux sont retirés : à partir de cette semaine (son lundi), deux défis par
 // semaine au lieu de trois (challenges.js), et le bonus tombe quand les deux sont réussis.
 export const TWO_CHALLENGES_FROM = '2026-12-21';
 
-export const XP = { min: 10, full: 20, dayValid: 20, workout: 30, focus: 15, urge: 5, snackResisted: 5, lesson: 40, perfect: 20, trade: 15, book: 50, card: 2, challenge: 40, challengeWeek: 60 };
+export const XP = { min: 10, full: 20, dayValid: 20, workout: 30, focus: 15, urge: 5, snackResisted: 5, lesson: 40, perfect: 20, trade: 15, book: 50, card: 2, challenge: 40, challengeWeek: 60, run: 30 };
 
 export const RANKS = ['Recrue', 'Apprenti', 'Régulier', 'Solide', 'Discipliné', 'Méthodique', 'Inarrêtable', 'Maître de soi'];
 
@@ -411,6 +411,7 @@ export function totalXP(state) {
     for (const lvl of Object.values(d.habits ?? {})) xp += lvl === 2 ? XP.full : lvl === 1 ? XP.min : 0;
     if (dayStatus(state, key).valid) xp += XP.dayValid;
     xp += (d.workouts?.length ?? 0) * XP.workout;
+    if (d.run?.min) xp += XP.run; // la course dehors notée (sport.js)
     xp += (d.focus ?? 0) * XP.focus;
     xp += (d.urges ?? 0) * XP.urge;
     xp += (d.snackResisted ?? 0) * XP.snackResisted;

@@ -9,8 +9,12 @@ import {
 import {
   DEFAULT_HABITS, DEFAULT_RULES, WORKOUTS, workoutById, WEEK_PLAN, sessionOf, SNACK_TRIGGERS, FOOD_RULES, RECIPES, demoUrl, baseName,
   DAY_PLAN, FOOD_COLORS, FOOD_TREATS, SNACKS, SNACK_TEST, TEA_TIPS, CHOCOLATE,
-  WARMUP, PROTEIN_GRAMS, PROTEIN_CHIPS, FOODS, FOOD_CATS, PHASES, MILESTONES, BOOKS, APPS, HELP,
+  WARMUP, PROTEIN_GRAMS, PROTEIN_CHIPS, FOODS, FOOD_CATS, PHASES, MILESTONES, BOOKS, APPS, HELP, RETIRED, PLAN_WORDS,
 } from './data.js';
+import {
+  CATS, MOVES, planSession, sessionSteps, finishSession, aimOf, minutesOf, runOf, pace, weekRuns, bodyDue, bodyWeeks,
+} from './sport.js';
+import { savePhoto, photoURL } from './photos.js';
 import { ALL_LESSONS } from './finance-data.js';
 import { createMoney, DEFAULT_CALC, DEFAULT_WEALTH } from './money.js';
 import { quoteOfDay } from './quotes.js';
@@ -68,6 +72,7 @@ function freshState() {
       trophiesSeen: [], // trophées gagnés déjà annoncés (ils restent gagnés)
       outfit: [], // accessoires que porte ton double (outfit.js)
       gearSeen: [], // accessoires débloqués déjà annoncés
+      sportMin: 15, // durée de la séance du jour : 15 ou 20 min (sport.js)
     },
     habits: structuredClone(DEFAULT_HABITS),
     rules: [...DEFAULT_RULES],
@@ -86,6 +91,8 @@ function freshState() {
     myCards: [],
     // Boussole (compass.js) : bilans de la semaine (par lundi), qui tu veux devenir, Vrai ou bullshit
     compass: { checks: {}, vision: {}, myths: {} },
+    // séance du jour (sport.js) : séances faites, dernière fois de chaque exercice, progression
+    sport: { n: 0, used: {}, prog: {} },
     // records de l'ancienne borne d'arcade (jeux retirés, données gardées)
     games: {
       blocs: { best: 0, plays: 0, lines: 0, cur: null }, calc: { best: 0, plays: 0, streak: 0 },
@@ -112,6 +119,7 @@ function load() {
       wealth: { ...base.wealth, ...s.wealth },
       ui: { ...base.ui, ...s.ui, lesson: null },
       games: { ...base.games, ...s.games },
+      sport: { ...base.sport, ...s.sport },
     };
     st.settings = wakeAt8(st.settings); // réveil visé à 8 h, une seule fois
     // Données d'avant la v2 : on fige la liste d'habitudes des jours passés.
@@ -528,6 +536,7 @@ function render() {
   document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (HIDDEN_TABS[tab] ?? tab) ? 'page' : 'false'));
   moveTabIndicator();
   hubDeclutter();
+  showPhotos();
   runTweens();
   tick();
 }
@@ -723,12 +732,14 @@ function backupBanner(today) {
 
 // ---------- Plan du jour : ce qu'il faut faire, dans l'ordre ----------
 function workoutMinutes(w) {
+  if (w.compose) return minutesOf(state.settings.sportMin);
   return Math.round(buildSteps(w, state.settings.level).reduce((a, x) => a + x.secs, 0) / 60);
 }
 
 // Calories estimées, avec le dernier poids noté (sinon 70 kg).
 function workoutKcal(w) {
-  return sessionKcal(buildSteps(w, state.settings.level), w.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT);
+  const steps = w.compose ? sessionSteps(planSession(state.sport, state.records), state.settings.sportMin) : buildSteps(w, state.settings.level);
+  return sessionKcal(steps, w.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT);
 }
 
 // Chaque élément du plan : id, icône, titre, détail, fait ou non, et son
@@ -736,7 +747,8 @@ function workoutKcal(w) {
 // grand dans « Maintenant ».
 function planItems(today) {
   const d = state.days[today] ?? {};
-  const wo = WORKOUTS.find((w) => w.id === WEEK_PLAN[fromKey(today).getDay()]);
+  const planned = WEEK_PLAN[fromKey(today).getDay()];
+  const wo = workoutById('S');
   const done = d.workouts ?? [];
   const items = [];
   const rm = routineStatus(d.routine, 'matin');
@@ -745,11 +757,21 @@ function planItems(today) {
     done: rm.complete, past: !morningTime(nowHHMM()), go: { label: 'Cocher', act: 'routine', id: 'matin' },
   };
   if (!matin.past) items.push(matin);
-  items.push({
-    id: 'seance', ico: icon('dumbbell'), title: `Séance ${wo.name.split(' · ')[1] ?? wo.name}`, sub: `≈ ${workoutMinutes(wo)} min · niveau ${state.settings.level}`,
-    done: wo.id === 'M' ? done.length > 0 : done.some((x) => x !== 'M'),
-    go: { label: 'Lancer', act: 'start-workout', id: wo.id },
-  });
+  // la semaine type : séance du jour, course dehors (à noter) ou repos
+  if (planned === 'course' || d.run) {
+    items.push({
+      id: 'course', ico: icon('trending-up'), title: d.run ? `Course notée : ${d.run.min} min${d.run.km ? ` · ${String(d.run.km).replace('.', ',')} km` : ''}` : 'Course dehors',
+      sub: d.run ? (pace(d.run) || 'Bien joué') : 'Au retour, note la durée et la distance',
+      done: Boolean(d.run), go: { label: d.run ? 'Corriger' : 'Noter', act: 'run-open' },
+    });
+  }
+  if (planned === 'S' || done.includes('S')) {
+    items.push({
+      id: 'seance', ico: icon('dumbbell'), title: 'Séance du jour', sub: `${minutesOf(state.settings.sportMin)} min · ${planSession(state.sport, state.records).moves.map((m) => m.name).join(' · ')}`,
+      done: done.some((x) => x !== 'M'),
+      go: { label: 'Lancer', act: 'start-workout', id: wo.id },
+    });
+  }
   const nextLesson = ALL_LESSONS.find((l, i) => (i === 0 || state.lessons[ALL_LESSONS[i - 1].id]) && !state.lessons[l.id]);
   const lessonToday = Object.values(state.lessons).some((l) => l.date && todayKey(new Date(l.date)) === today);
   if (nextLesson || lessonToday) {
@@ -981,57 +1003,101 @@ function buildSteps(w, level) {
 function viewSport() {
   const today = todayKey();
   const planned = WEEK_PLAN[fromKey(today).getDay()];
-  const lvl = state.settings.level;
   const done = state.days[today]?.workouts ?? [];
-  // les séances fixes (M, P) ne changent pas avec le niveau : leur ressenti ne compte pas
-  const recent = state.feels.filter((f) => !workoutById(f.id)?.fixed).slice(-2);
-  const suggestUp = lvl < 3 && recent.length === 2 && recent.every((f) => f.v === 'facile');
-  const suggestDown = lvl > 1 && recent.length === 2 && recent.every((f) => f.v === 'dur');
   const dayNames = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   const todayDow = (fromKey(today).getDay() + 6) % 7;
+  const mins = minutesOf(state.settings.sportMin);
+  const plan = planSession(state.sport, state.records);
+  const moveLi = (m, extra = '') => `<li><span class="ex-fig">${figure(m.name, m.move.target, false)}</span><div><strong>${esc(m.name)}</strong>${extra} · <a href="${demoUrl(m.name)}" target="_blank" rel="noopener">démo vidéo</a><br><span class="target-tag">${icon('target')}${esc(m.move.target)}</span><br><span class="why">${esc(m.move.why)}</span><br><span class="muted">${esc(aimOf(m))}. ${esc(m.move.steps[m.step].how)}</span></div></li>`;
   return `
-  ${gymHub(planned, done, lvl)}
+  ${gymHub(planned, done)}
   ${backupBanner(today)}
   ${dayLink(today)}
+  ${bodyWeekCard(today)}
+  ${runCard(today)}
   ${challengesCard(today)}
   ${rivalCard(today)}
-  ${suggestUp ? `<div class="banner ok"><strong>2 séances « faciles » de suite.</strong> Il est temps de monter. <button class="btn small primary" data-act="level" data-lvl="${lvl + 1}">Passer au niveau ${lvl + 1}</button></div>` : ''}
-  ${suggestDown ? `<div class="banner warn"><strong>2 séances « dures » de suite.</strong> Redescendre d’un niveau n’est pas un échec. <button class="btn small" data-act="level" data-lvl="${lvl - 1}">Revenir au niveau ${lvl - 1}</button></div>` : ''}
   ${recordsCard()}
   ${binderCard()}
   <div class="folds">
     ${fold('c-goal', icon('target'), 'Ton objectif', 'Pourquoi ces séances', '<span></span>', goalBody())}
-    ${fold('c-wo', icon('dumbbell'), 'Les 5 séances', 'Exercices et semaine type', `<span class="pill">Niv. ${lvl}</span>`, `
-      <div class="week">${[1, 2, 3, 4, 5, 6, 0].map((dow, i) => `<div class="wk-${WEEK_PLAN[dow]} ${i === todayDow ? 'today' : ''}"><small>${dayNames[i]}</small><b>${WEEK_PLAN[dow]}</b></div>`).join('')}</div>
-      <p class="hint">B = pectoraux, dos, épaules et bras, le mardi, le jeudi et le samedi : chaque muscle a 48 h pour récupérer. A = abdos et tronc, le lundi et le vendredi : deux séances suffisent, c’est la sèche qui montre les abdos. M = mobilité et posture, le mercredi et le dimanche (repos). Échauffement inclus dans A et B. Les jours sans envie, M suffit à valider « Bouger ».</p>
-      <div class="row">${[1, 2, 3].map((n) => `<button class="seg ${lvl === n ? 'on' : ''}" data-act="level" data-lvl="${n}" aria-pressed="${lvl === n}">Niveau ${n}</button>`).join('')}</div>
-      <p class="hint">À la fin de chaque séance, dis si c’était facile, correct ou dur : l’appli te propose de monter ou de descendre. Niveau 1 = 2 tours, efforts plus courts.</p>
-      ${WORKOUTS.map((w) => {
-        const mins = workoutMinutes(w);
-        return `<details class="wo-fold ${w.id === planned ? 'planned' : ''}" data-fold="wo-${w.id}" ${openFolds.has(`wo-${w.id}`) ? 'open' : ''}>
-          <summary><span class="wo-badge wo-${w.id}">${w.id}</span><strong>${esc(w.name.split(' · ')[1] ?? w.name)}</strong><span class="pill">${w.id === planned ? 'Aujourd’hui' : `${mins} min`}</span><span class="chev" aria-hidden="true"></span></summary>
-          <p class="muted">${esc(w.desc)}</p>
-          <p class="hint">≈ ${mins} min · ≈ ${workoutKcal(w)} kcal brûlées (estimation)</p>
-          <ol class="ex">${w.exercises.map((e) => `<li><span class="ex-fig">${figure(e.name, e.target, false)}</span><div><strong>${esc(e.name)}</strong> · <a href="${demoUrl(e.name)}" target="_blank" rel="noopener">démo vidéo</a><br><span class="target-tag">${icon('target')}${esc(e.target)}</span>${e.why ? `<br><span class="why">${esc(e.why)}</span>` : ''}<br><span class="muted">${esc(e.cue)}</span></div></li>`).join('')}</ol>
-          <div class="row"><button class="btn primary" data-act="start-workout" data-id="${w.id}">Lancer${done.includes(w.id) ? ' (déjà faite aujourd’hui)' : ''}</button></div>
-          ${w.flemme ? (() => {
-            const f = sessionOf(w, 'flemme');
-            return `<div class="wo-lazy"><h4>${icon('battery-low')}Version flemme · ≈ ${workoutMinutes(f)} min</h4><p class="muted">${esc(f.desc)}</p>
-              <ol class="ex">${f.exercises.map((e) => `<li><span class="ex-fig">${figure(e.name, e.target, false)}</span><div><strong>${esc(e.name)}</strong> · <a href="${demoUrl(e.name)}" target="_blank" rel="noopener">démo vidéo</a><br><span class="target-tag">${icon('target')}${esc(e.target)}</span><br><span class="muted">${esc(e.cue)}</span></div></li>`).join('')}</ol>
-              <div class="row"><button class="btn" data-act="start-workout" data-id="${w.id}" data-v="flemme">Lancer la version flemme</button></div></div>`;
-          })() : ''}
-        </details>`;
-      }).join('')}`)}
+    ${fold('c-wo', icon('dumbbell'), 'Ta séance', 'Exercices et semaine type', `<span class="pill">${mins} min</span>`, `
+      <div class="week">${[1, 2, 3, 4, 5, 6, 0].map((dow, i) => `<div class="wk-${WEEK_PLAN[dow]} ${i === todayDow ? 'today' : ''}"><small>${dayNames[i]}</small><b>${PLAN_WORDS[WEEK_PLAN[dow]]}</b></div>`).join('')}</div>
+      <p class="hint">Séance le lundi, le mercredi, le vendredi et le dimanche (dimanche et lundi se suivent, mais les exercices changent). Course dehors le mardi et le samedi (note-la ici en rentrant). Le jeudi, repos, ou une 5e séance si tu en as envie.</p>
+      <p class="eyebrow">Durée de la séance</p>
+      <div class="row">${[15, 20].map((n) => `<button class="seg ${mins === n ? 'on' : ''}" data-act="sport-min" data-v="${n}" aria-pressed="${mins === n}">${n} min</button>`).join('')}</div>
+      <p class="hint">${mins === 15 ? '15 min : 3 min de posture, 10 min de circuit (4 tours : 35 s d’effort, 15 s pour changer), 2 min de retour au calme.' : '20 min : 4 min de posture, 14 min de circuit (5 tours : 40 s d’effort, 16 s pour changer), 2 min de retour au calme.'}</p>
+      <h3 class="tr-group">Ta prochaine séance</h3>
+      <ol class="ex">${plan.moves.map((m) => moveLi(m, ` · <span class="muted">${esc(CATS.find((c) => c.id === m.cat).label)}</span>`)).join('')}</ol>
+      <p class="hint">Avant : ${plan.warm.map((w) => esc(w.name)).join(', ')}. Après : ${plan.calm.map((w) => esc(w.name)).join(', ')}.</p>
+      <div class="row"><button class="btn primary" data-act="start-workout" data-id="S">Lancer${done.includes('S') ? ' (déjà une aujourd’hui)' : ''}</button></div>
+      <p class="hint">Chaque séance prend, dans chaque catégorie, l’exercice que tu as fait il y a le plus longtemps : jamais deux fois la même séance de suite. À la fin, Cap te demande si tu as fait toutes tes répétitions : oui, la fois suivante sera un peu plus dure (+1 répétition, puis la version plus dure) ; non, même niveau.</p>
+      ${CATS.map((c) => `<h3 class="tr-group">${esc(c.label)}</h3><ul class="tight">${MOVES.filter((m) => m.cat === c.id).map((m) => {
+        const lv = state.sport.prog?.[m.id];
+        return `<li><strong>${esc(m.steps[0].name)}</strong>${m.steps.length > 1 ? ` <span class="muted">→ ${m.steps.slice(1).map((x) => esc(x.name)).join(' → ')}</span>` : ''}${lv ? ` <span class="pill">étape ${lv.step + 1}${lv.reps ? ` · ${lv.reps}` : ''}</span>` : ''}</li>`;
+      }).join('')}</ul>`).join('')}`)}
     ${fold('c-tests', icon('gauge'), 'Tests de niveau', 'Tous les 4 sprints', `<span class="pill">${state.tests.length} test${state.tests.length > 1 ? 's' : ''}</span>`, testsBody())}
     ${fold('c-safe', icon('shield'), 'Sécurité', 'Avant ta première séance', '<span></span>', `
       <ul class="tight">
         <li>Douleur vive ou articulaire : arrête l’exercice. Une brûlure musculaire, c’est normal.</li>
-        <li>Si la technique se dégrade, mets-toi en version genoux ou arrête la série. La qualité passe avant la durée.</li>
-        <li>Aucun exercice ne fait fondre la graisse d’une zone précise : le ventre, la taille et la mâchoire se dessinent quand le gras baisse partout (assiette, pas, séances). Les jambes travaillent surtout en marchant.</li>
+        <li>Si la technique se dégrade, mets-toi en version genoux ou arrête la série. La qualité passe avant le nombre.</li>
+        <li>Aucun exercice ne fait fondre la graisse d’une zone précise : le ventre et la taille se dessinent quand le gras baisse partout (assiette, pas, course).</li>
         <li>Élastiques : regarde-les avant chaque séance (une fissure ou une entaille : à la poubelle). En chaussures, pieds bien à plat dessus, et jamais le visage dans l’axe de l’élastique tendu.</li>
         <li>Chaque exercice a un lien « démo vidéo ». Regarde-le avant ta première séance, pas pendant.</li>
       </ul>`)}
   </div>`;
+}
+
+// La course dehors : tu la notes en rentrant (durée, distance), Cap fait le
+// reste (allure, total de la semaine). Elle compte pour « Bouger ».
+function runCard(today) {
+  const d = state.days[today] ?? {};
+  const w = weekRuns(state, today);
+  const r = d.run;
+  return `<section class="card run-card" id="run-card">
+    <div class="card-head"><h2>${icon('trending-up')}Course dehors</h2><span class="pill">${w.count} cette semaine${w.km ? ` · ${String(w.km).replace('.', ',')} km` : ''}</span></div>
+    ${r && !runEdit
+      ? `<p>Aujourd’hui : <strong>${r.min} min</strong>${r.km ? ` · <strong>${String(r.km).replace('.', ',')} km</strong> · ${pace(r)}` : ''}</p>
+        <div class="row"><button class="btn small ghost" data-act="run-open">Corriger</button></div>`
+      : `<div class="row run-form">
+          <label>Durée (min)<input type="number" id="run-min" inputmode="numeric" min="1" max="600" value="${r?.min ?? ''}"></label>
+          <label>Distance (km)<input type="number" id="run-km" inputmode="decimal" step="0.1" min="0" max="100" value="${r?.km ?? ''}"></label>
+        </div>
+        <div class="row"><button class="btn primary" data-act="run-save">Noter ma course</button>${r ? '<button class="btn ghost" data-act="run-del">Effacer</button>' : ''}</div>
+        <p class="hint">La distance est facultative. Une course compte pour « Bouger », comme une séance.</p>`}
+  </section>`;
+}
+
+// Une fois par semaine : la photo et le tour de taille, et leur évolution.
+// Les photos restent sur ce téléphone (photos.js), jamais dans la sauvegarde.
+function bodyWeekCard(today) {
+  const due = bodyDue(state, today);
+  const weeks = bodyWeeks(state, today, 8);
+  const d = state.days[today] ?? {};
+  const fr = (k) => fromKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const cm = (v) => `${String(v).replace('.', ',')} cm`;
+  const shots = weeks.filter((w) => w.photo);
+  const pair = shots.length > 1 ? [shots[0], shots.at(-1)] : shots;
+  return `<section class="card body-week${due.any ? ' due' : ''}">
+    <div class="card-head"><h2>${icon('camera')}Photo et tour de taille</h2><span class="pill ${due.any ? '' : 'ok'}">${due.any ? 'À faire cette semaine' : '✓ cette semaine'}</span></div>
+    ${due.any ? `<p class="muted">Une fois par semaine, même endroit, même lumière, le matin à jeun : c’est l’évolution qui compte.</p>` : ''}
+    <div class="row run-form">
+      <label>Tour de taille (cm)<input type="number" inputmode="decimal" step="0.5" min="40" max="200" data-field="waist" data-key="${today}" value="${d.waist ?? ''}"></label>
+      <label class="btn${due.photo ? ' primary' : ''}">${icon('camera')}${d.photo ? 'Reprendre la photo' : 'Prendre la photo'}<input type="file" id="photo-in" accept="image/*" capture="user" hidden></label>
+    </div>
+    ${weeks.length ? `<ul class="tight body-weeks">${weeks.filter((w) => w.waist !== null).map((w) => `<li>Semaine du ${fr(w.monday)} : <strong>${cm(w.waist)}</strong>${w.diff ? ` <span class="${w.diff < 0 ? 'ok' : 'muted'}">(${w.diff > 0 ? '+' : ''}${String(w.diff).replace('.', ',')})</span>` : ''}</li>`).join('')}</ul>` : ''}
+    ${pair.length ? `<div class="photo-pair">${pair.map((w) => `<figure><img data-photo="${w.photo}" alt="Ta photo du ${fr(w.photo)}"><figcaption>${fr(w.photo)}</figcaption></figure>`).join('')}</div>` : ''}
+    <p class="hint">Tes photos restent sur ce téléphone, dans le stockage du navigateur : jamais envoyées, ni dans le dépôt, ni dans la sauvegarde. Ajoute Cap à l’écran d’accueil pour que Safari ne les efface pas.</p>
+  </section>`;
+}
+
+// Les photos s'affichent après le dessin de la page (lues dans IndexedDB).
+function showPhotos() {
+  document.querySelectorAll('img[data-photo]:not([src])').forEach(async (img) => {
+    const url = await photoURL(img.dataset.photo);
+    if (url) img.src = url;
+    else img.closest('figure')?.classList.add('missing');
+  });
 }
 
 // ——— Salle ———
@@ -1043,6 +1109,10 @@ const shortName = (w) => w.name.split(' · ')[1] ?? w.name;
 // dessous, prête à lancer. Au départ : celle du jour, marquée comme une
 // quête. En haut, ton niveau et ton XP, comme dans un jeu.
 let gymPick = null;
+// la séance du jour, puis les anciennes (A, B, M) : leurs records et leurs
+// exercices découverts restent au mur et au classeur
+const ALL_WORKOUTS = [...WORKOUTS, ...RETIRED.filter((w) => w.exercises)];
+let runEdit = false; // la course du jour : formulaire rouvert pour la corriger
 let shownPhase = null; // le moment de la journée dessiné dans la salle (matin, soir, nuit…)
 const pctOf = (v, total) => `${Math.round((v / total) * 1000) / 10}%`;
 // Une zone à toucher (unités de la salle, agrandie de 6 de chaque côté), en % de ce qu'on en voit.
@@ -1067,9 +1137,9 @@ function hubDeclutter() {
   document.querySelectorAll('.hub-stage .hub-badge').forEach((b) => b.classList.toggle('under-tag', covers(t, place(b))));
 }
 
-function gymHub(planned, done, lvl) {
-  const pick = WORKOUTS.some((x) => x.id === gymPick) ? gymPick : planned;
-  const w = WORKOUTS.find((x) => x.id === pick);
+function gymHub(planned, done) {
+  const pick = 'S'; // un seul poste : la séance du jour
+  const w = workoutById(pick);
   const did = done.includes(w.id);
   const lv = levelInfo(totalXP(state));
   const today = todayKey();
@@ -1083,8 +1153,8 @@ function gymHub(planned, done, lvl) {
     const side = mid < HUB.w * 0.22 ? ' at-l' : mid > HUB.w * 0.78 ? ' at-r' : '';
     const label = on
       ? `<span class="hub-tag${side}"><b>${id}</b>${esc(shortName(wo))}</span>`
-      : `<span class="hub-badge${id === planned && !done.includes(id) ? ' today' : ''}${done.includes(id) ? ' done' : ''}">${done.includes(id) ? '✓' : id}</span>`;
-    return `<button class="hub-hit wo-${id}${on ? ' on' : ''}" style="${hitBox(x, y, bw, bh)}" data-act="gym-pick" data-id="${id}" aria-pressed="${on}" aria-label="Séance ${id} : ${esc(shortName(wo))}${id === planned ? ', celle du jour' : ''}${done.includes(id) ? ', faite aujourd’hui' : ''}">${label}</button>`;
+      : `<span class="hub-badge${done.includes(id) ? ' done' : ''}">${done.includes(id) ? '✓' : id}</span>`;
+    return `<button class="hub-hit wo-${id}${on ? ' on' : ''}" style="${hitBox(x, y, bw, bh)}" data-act="start-workout" data-id="${id}" aria-label="Lancer la séance du jour${done.includes(id) ? ', déjà faite aujourd’hui' : ''}">${label}</button>`;
   }).join('') + (ghostHere(shownPhase) ? `<button class="hub-hit hub-ghost-hit" style="${hitBox(...ghostZone())}" data-act="fantome" aria-label="Fantôme, le loup blanc, dort dans ta salle"></button>` : '');
   // la salle prend tout le haut de l'écran, à sa largeur. En haut, le HUD
   // (niveau, XP), ton double et les boutons ; en bas, la séance choisie et son
@@ -1099,14 +1169,13 @@ function gymHub(planned, done, lvl) {
       </div>
       <div class="hub-panel">
         <span class="wo-badge big wo-${w.id}">${w.id}</span>
-        <div class="hub-panel-text"><p class="eyebrow">${pick === planned ? 'Aujourd’hui' : `Poste ${w.id}`}${did ? ' · ✓ faite' : ''}</p><h2>${esc(shortName(w))}</h2>
-          <p class="muted">≈ ${workoutMinutes(w)} min · ≈ ${workoutKcal(w)} kcal${w.fixed ? '' : ` · niv. ${lvl}`}</p>
-          ${w.flemme ? `<button class="hub-lazy" data-act="start-workout" data-id="${w.id}" data-v="flemme">Version flemme · ≈ ${workoutMinutes(sessionOf(w, 'flemme'))} min</button>` : ''}</div>
+        <div class="hub-panel-text"><p class="eyebrow">${planned === 'S' ? 'Aujourd’hui' : planned === 'course' ? 'Aujourd’hui : course dehors' : 'Aujourd’hui : repos'}${did ? ' · ✓ faite' : ''}</p><h2>${esc(shortName(w))}</h2>
+          <p class="muted">${workoutMinutes(w)} min · ≈ ${workoutKcal(w)} kcal · ${planSession(state.sport, state.records).moves.map((m) => esc(m.name)).join(' · ')}</p></div>
         <button class="btn primary" data-act="start-workout" data-id="${w.id}" aria-label="${did ? 'Refaire' : 'Lancer'} la séance ${w.id}">${did ? 'Refaire' : 'Lancer'}</button>
       </div>
     </div>
     ${late ? `<p class="hint hub-night">${icon('moon')}${esc(late)}</p>` : ''}
-    <p class="hint">Touche un poste pour changer de séance. Pas la forme ? M suffit à valider « Bouger ».</p>
+    <p class="hint">Les exercices changent à chaque séance. Pas la forme ? Même une séance en version genoux compte.</p>
   </section>`;
 }
 
@@ -1189,7 +1258,7 @@ function showRoutine(which) {
 // Mur des records : tes meilleurs chiffres, notés au repos pendant les séances.
 function recordsCard() {
   const groups = new Map();
-  for (const w of WORKOUTS) {
+  for (const w of ALL_WORKOUTS) {
     for (const e of w.exercises) {
       const goal = goalOf(e.cue);
       if (!goal) continue;
@@ -1211,7 +1280,7 @@ function recordsCard() {
 // Le classeur des exercices (binder.js) : une collection, comme dans un jeu.
 // La carte de la Salle montre ta progression ; la fiche, chaque mouvement.
 function binderCard() {
-  const b = binder(state, WORKOUTS, WARMUP);
+  const b = binder(state, ALL_WORKOUTS, WARMUP);
   return `<section class="card binder-card">
     <div class="card-head"><h2>${icon('books')}Classeur des exercices</h2><span class="pill">${b.found} / ${b.total}</span></div>
     <span class="decor-bar" aria-hidden="true"><i style="width:${Math.round((b.found / b.total) * 100)}%"></i></span>
@@ -1221,8 +1290,8 @@ function binderCard() {
 }
 
 function showBinder() {
-  const b = binder(state, WORKOUTS, WARMUP);
-  const groups = [...WORKOUTS.map((w) => [w.id, `${w.id} · ${shortName(w)}`]), ['warm', 'Échauffement']];
+  const b = binder(state, ALL_WORKOUTS, WARMUP);
+  const groups = [...ALL_WORKOUTS.map((w) => [w.id, `${w.id} · ${shortName(w)}${w.compose ? '' : ' (ancienne séance)'}`]), ['warm', 'Échauffement des anciennes séances']];
   const card = (x) => {
     const stats = x.found ? `${x.times} jour${x.times > 1 ? 's' : ''}${x.best ? ` · record ${x.best}${x.unit ? ` ${x.unit}` : ''}` : ''}` : `À découvrir : séance ${x.workouts.join(' ou ')}`;
     return `<details class="bind-card${x.found ? '' : ' locked'}">
@@ -1381,15 +1450,14 @@ function viewFood() {
 
 function goalBody() {
   const points = [
-    ['', 'Sec avant tout.', 'Abdos et mâchoire se voient quand le taux de gras baisse : protéines, zéro grignotage, 8 000 pas. C’est l’assiette qui fait le plus gros du travail.'],
-    ['A', 'Abdos dessinés.', 'Crunch vélo et roue ×2 (les deux en tête des mesures), crunch inversé pour le V du bas du ventre, Russian twist pieds décollés pour les obliques, planches latérales (main sous le torse) et hollow body pour une taille fine. Deux tours durs valent mieux que trois tours mous.'],
-    ['B', 'Calisthénie : pectoraux, dos en V et bras.', 'Ton corps est l’outil : pompes sur parallettes, pike, diamant et L-sit, plus 2 tirages, un curl et des élévations latérales à l’élastique pour le dos en V, des épaules un peu plus larges et des bras dessinés. De la force sans gonfler, chaque série finie dure. Les veines se voient quand le gras baisse : c’est l’assiette qui les fait sortir. Rien pour les trapèzes, qui tassent le cou.'],
-    ['M', 'Grand et droit.', 'Bassin droit (fentes basses, pont fessier), dos fort et épaules ouvertes (superman, tirage superman, écarté et passage d’épaules à l’élastique, étirement des pectoraux debout), tête reculée (chin tucks) : on gagne visuellement quelques centimètres et une démarche plus sûre.'],
-    ['M', 'Mâchoire nette.', 'Tête droite et visage sec, sans grossir le cou. L’os ne change pas à l’âge adulte : ce qui la révèle, c’est surtout un visage sec et une tête bien placée. Évite le chewing-gum dur, mauvais pour l’articulation.'],
-    ['', 'Les calories, à leur juste place.', 'Une séance brûle 55 à 100 kcal, à peu près une banane. Elle donne la forme ; le gras part surtout grâce à l’assiette et aux pas (10 000 pas ≈ 250 kcal).'],
+    ['dumbbell', 'Sec avant tout.', 'Le ventre et la taille se voient quand le taux de gras baisse : protéines, zéro grignotage, tes pas et ta course. C’est l’assiette qui fait le plus gros du travail.'],
+    ['target', 'Fin, avec des épaules.', 'Pompes et leurs variantes pour un torse ferme, élévations latérales, développé et pompes pike pour des épaules rondes, tirages à l’élastique pour le dos en V. De la force sans gonfler : rien pour les trapèzes, qui tassent le cou.'],
+    ['refresh', 'Plus droit.', 'Chaque séance commence par la posture (épaules, haut du dos, nuque) ; le face pull, le Y penché et les tirages tirent les épaules en arrière.'],
+    ['flame', 'Gainé.', 'Russian twist, planches, hollow, dead bug, L-sit : un ventre plat et serré, et un dos protégé.'],
+    ['trending-up', 'Court et varié.', '15 min, des exercices qui changent à chaque fois, et un peu plus dur seulement quand tu as tout réussi. La course dehors fait le cardio.'],
   ];
-  return `<p class="muted">Pas trapu, pas massif : un corps athlétique et léger, une posture droite, des abdos et une mâchoire visibles.</p>
-    <ul class="goal-list">${points.map(([id, title, text]) => `<li><span class="wo-badge${id ? ` wo-${id}` : ''}">${id || '•'}</span><div><strong>${title}</strong> ${text}</div></li>`).join('')}</ul>`;
+  return `<p class="muted">Pas trapu, pas massif : un corps sec et élancé, une posture droite, des épaules dessinées.</p>
+    <ul class="goal-list">${points.map(([ico, title, text]) => `<li><span class="wo-badge">${icon(ico)}</span><div><strong>${title}</strong> ${text}</div></li>`).join('')}</ul>`;
 }
 
 // Objectifs qui montent : pendant l'effort, l'objectif est ton record + 1.
@@ -1460,6 +1528,31 @@ function plaqueNew() {
   </div>`;
 }
 
+// Fin de la séance du jour : une question par exercice, oui ou non. Tout
+// réussi : la fois suivante est un peu plus dure (sport.js : nextLevel).
+function sessionEnd() {
+  const { plan, oks, answered } = player;
+  const rounds = player.steps.filter((x) => x.kind === 'work').at(-1)?.round ?? 1;
+  const rows = plan.moves.map((m, i) => `<div class="end-q">
+      <p><strong>${esc(m.name)}</strong><br><span class="muted">${m.hold ? `Tenu jusqu’au bip, ${rounds} tours` : `${m.reps} ${esc(m.move.unit)} à chacun des ${rounds} tours`} : réussi\u00a0?</span></p>
+      <div class="row">${[['1', 'Oui'], ['0', 'Non']].map(([v, t]) => `<button class="seg ${oks[i] === (v === '1') ? 'on' : ''}" data-act="end-ok" data-i="${i}" data-v="${v}" aria-pressed="${oks[i] === (v === '1')}"${answered ? ' disabled' : ''}>${t}</button>`).join('')}</div>
+    </div>`).join('');
+  const next = answered ? planSession(state.sport, state.records).moves : null;
+  return `<div class="player-main">
+      <p class="eyebrow">Séance terminée</p>
+      <h2>Séance du jour</h2>
+      ${icon('trophy', 'big-ico')}
+      <p class="muted">≈ ${sessionKcal(player.steps, player.workout.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT)} kcal brûlées (estimation)</p>
+      ${answered
+        ? `<p class="cue">C’est noté. ${oks.some(Boolean) ? 'Ce que tu as réussi sera un peu plus dur la prochaine fois.' : 'Même niveau la prochaine fois : tu y arriveras.'}</p>
+          <p class="hint">Prochaine séance : ${next.map((m) => esc(m.name)).join(' · ')}</p>`
+        : `<p class="cue">Toutes tes répétitions, à chaque tour\u00a0? Sois honnête : c’est ce qui règle la suite.</p>${rows}`}
+    </div>
+    <div class="feel">${answered
+      ? '<button class="btn primary" data-act="end-close">Fermer</button>'
+      : `<button class="btn primary" data-act="end-save"${oks.every((x) => x !== null) ? '' : ' disabled'}>Valider</button><button class="btn ghost" data-act="end-close">Plus tard</button>`}</div>`;
+}
+
 function renderPlayer() {
   const el = $('#player');
   if (!player) {
@@ -1468,6 +1561,11 @@ function renderPlayer() {
     return;
   }
   el.hidden = false;
+  if (player.done && player.plan) {
+    el.className = 'player done';
+    el.innerHTML = sessionEnd();
+    return;
+  }
   if (player.done) {
     el.className = 'player done';
     el.innerHTML = `
@@ -1498,7 +1596,7 @@ function renderPlayer() {
     <div class="player-top"><span>${esc(player.workout.name)}</span><span>${s.round ? `Tour ${s.round}/${s.rounds}` : ''}${synth ? `<button class="voice-btn" data-act="voice-toggle" aria-pressed="${state.settings.voice}" aria-label="${state.settings.voice ? 'Couper le coach vocal' : 'Activer le coach vocal'}">${icon(state.settings.voice ? 'volume' : 'volume-x')}</button>` : ''}</span></div>
     <div class="progress"><span style="width:${(player.i / player.steps.length) * 100}%"></span></div>
     <div class="player-main ${fresh ? 'enter' : ''}">
-      <p class="phase">${player.endAt ? { work: 'Effort', rest: 'Repos', warm: 'Échauffement', prep: 'Départ' }[s.kind] : 'Pause'}</p>
+      <p class="phase">${player.endAt ? { work: 'Effort', rest: 'Repos', warm: 'Posture', calm: 'Retour au calme', prep: 'Départ' }[s.kind] : 'Pause'}</p>
       <h2>${esc(s.name)}</h2>
       ${s.target ? `<span class="target-tag">${icon('target')}${esc(s.target)}</span>` : ''}
       ${(() => {
@@ -1509,7 +1607,7 @@ function renderPlayer() {
       })()}
       ${s.why && s.kind === 'work' ? `<p class="why">${esc(s.why)}</p>` : ''}
       ${s.kind === 'rest' ? logRow() : ''}
-      ${stageFig(s.kind === 'work' || s.kind === 'warm' ? figure(s.name, s.target) : figure(next?.name, next?.target), fresh && player.i === 0)}
+      ${stageFig(s.kind === 'work' || s.kind === 'warm' || s.kind === 'calm' ? figure(s.name, s.target) : figure(next?.name, next?.target), fresh && player.i === 0)}
       <div class="clock huge" id="player-clock">${fmtStep(player.remaining)}</div>
       ${s.kind === 'rest' ? '' : `<p class="cue">${esc(s.cue)}</p>
       <button class="btn ghost small cue-more" data-act="cue-open">${icon('book-open')}Lire la consigne</button>`}
@@ -1535,9 +1633,11 @@ function renderPlayer() {
 }
 
 function startWorkout(id, variant) {
-  const w = sessionOf(WORKOUTS.find((x) => x.id === id), variant);
-  const steps = buildSteps(w, state.settings.level);
-  player = { workout: w, steps, i: 0, remaining: steps[0].secs, endAt: Date.now() + steps[0].secs * 1000 };
+  const w = sessionOf(workoutById(id) ?? workoutById('S'), variant);
+  // la séance du jour : Cap la compose (rotation et progression, sport.js)
+  const plan = w.compose ? planSession(state.sport, state.records) : null;
+  const steps = plan ? sessionSteps(plan, state.settings.sportMin) : buildSteps(w, state.settings.level);
+  player = { workout: w, plan, steps, i: 0, remaining: steps[0].secs, endAt: Date.now() + steps[0].secs * 1000 };
   try {
     // Le son se prépare pendant l'appui (sinon l'iPhone reste muet).
     audioCtx ??= new AudioContext();
@@ -1563,9 +1663,17 @@ function finishWorkout() {
   const d = day(today);
   d.workouts = [...(d.workouts ?? []), player.workout.id];
   raiseHabit(today, 'sport', player.workout.id === 'M' ? 1 : 2);
+  // séance du jour : la rotation avance tout de suite (même sans répondre) ;
+  // la progression attend tes réponses (« toutes tes répétitions ? »)
+  const plan = player.plan;
+  const before = state.sport;
+  if (plan) {
+    state.sport = finishSession(before, plan, []);
+    d.sport = [...(Array.isArray(d.sport) ? d.sport : []), { m: plan.moves.map((m) => m.id), ok: [] }];
+  }
   save();
   // fin : tout ce qui n'a pas été noté peut l'être maintenant (les oublis)
-  player = { workout: player.workout, done: true, steps: player.steps, logged: player.logged, logVal: player.logVal, doneList: toLog(player.steps, player.logged ?? new Set()) };
+  player = { workout: player.workout, plan, before, oks: plan ? plan.moves.map(() => null) : null, done: true, steps: player.steps, logged: player.logged, logVal: player.logVal, doneList: toLog(player.steps, player.logged ?? new Set()) };
   keepAwake(false);
   beep(3);
   say('Séance terminée. Bien joué.');
@@ -2091,6 +2199,38 @@ const actions = {
     location.hash = 'sport';
     startWorkout(el.dataset.id, el.dataset.v);
   },
+  'sport-min'(el) {
+    state.settings.sportMin = minutesOf(Number(el.dataset.v));
+    save();
+    render();
+  },
+  // la course : ouvrir le formulaire (depuis le plan du jour aussi), noter, effacer
+  'run-open'(el, e) {
+    e?.preventDefault?.();
+    runEdit = true;
+    if (location.hash !== '#sport') location.hash = 'sport';
+    render();
+    setTimeout(() => document.getElementById('run-min')?.focus({ preventScroll: false }), 50);
+  },
+  'run-save'() {
+    const r = runOf(document.getElementById('run-min')?.value, document.getElementById('run-km')?.value);
+    if (!r) return toast('Indique au moins la durée (en minutes).');
+    const today = todayKey();
+    const d = day(today);
+    const first = !d.run;
+    d.run = r;
+    raiseHabit(today, 'sport', 2);
+    runEdit = false;
+    save();
+    render();
+    if (first) celebrate(`Course notée · +${XP.run} XP${r.km ? ` · ${pace(r)}` : ''}`);
+  },
+  'run-del'() {
+    delete day(todayKey()).run;
+    runEdit = false;
+    save();
+    render();
+  },
   level(el) {
     state.settings.level = Number(el.dataset.lvl);
     save();
@@ -2177,6 +2317,34 @@ const actions = {
     // la version flemme n'a pas de niveau : son ressenti ne fait pas monter ni descendre
     if (!player.workout.variant) state.feels = [...state.feels, { date: todayKey(), id: player.workout.id, v: el.dataset.v }].slice(-60);
     save();
+    player = null;
+    renderPlayer();
+    render();
+  },
+  // fin de la séance du jour : oui ou non pour chaque exercice
+  'end-ok'(el) {
+    if (!player?.oks || player.answered) return;
+    player.oks[Number(el.dataset.i)] = el.dataset.v === '1';
+    renderPlayer();
+  },
+  'end-save'() {
+    if (!player?.plan || player.answered || player.oks.some((x) => x === null)) return;
+    const today = todayKey();
+    const d = day(today);
+    const { plan, oks } = player;
+    state.sport = finishSession(player.before, plan, oks);
+    const last = (d.sport ?? []).at(-1);
+    if (last) last.ok = oks;
+    // réussi : tes répétitions comptent comme un record de l'exercice (tour 1)
+    plan.moves.forEach((m, i) => {
+      if (oks[i] && !m.hold) state.records = logRecord(state.records, recordKey(m.name, 1), m.reps, today);
+    });
+    player.answered = true;
+    save();
+    renderPlayer();
+    render();
+  },
+  'end-close'() {
     player = null;
     renderPlayer();
     render();
@@ -2614,7 +2782,7 @@ document.addEventListener('change', (e) => {
     if (v === null) delete d[el.dataset.field];
     else d[el.dataset.field] = v;
     save();
-    if (el.dataset.field === 'steps') render(); // l'objectif de calories suit les pas
+    if (['steps', 'waist'].includes(el.dataset.field)) render(); // l'objectif de calories suit les pas ; la photo et le tour de taille de la semaine
     toast('Enregistré.');
   } else if (el.dataset.setting) {
     const k = el.dataset.setting;
@@ -2638,6 +2806,16 @@ document.addEventListener('change', (e) => {
     state.rules = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
     save();
     toast('Règles enregistrées.');
+  } else if (el.id === 'photo-in' && el.files[0]) {
+    // la photo de la semaine : réduite et gardée sur ce téléphone (photos.js)
+    const key = todayKey();
+    savePhoto(key, el.files[0]).then(() => {
+      day(key).photo = true;
+      save();
+      render();
+      toast('Photo gardée sur ce téléphone ✓');
+    }).catch(() => toast('Photo impossible à garder (stockage plein ?).'));
+    el.value = '';
   } else if (el.id === 'import' && el.files[0]) {
     importFile(el.files[0]);
     el.value = ''; // permet de choisir à nouveau le même fichier
@@ -2744,12 +2922,12 @@ function enterGym() {
     if (sessionStorage.getItem('cap-intro')) return;
     sessionStorage.setItem('cap-intro', '1');
   } catch { /* stockage indisponible : on montre l'entrée */ }
-  const w = WORKOUTS.find((x) => x.id === WEEK_PLAN[fromKey(todayKey()).getDay()]);
+  const planned = WEEK_PLAN[fromKey(todayKey()).getDay()];
   const el = document.createElement('div');
   el.id = 'intro';
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `${roomSVG({ w: 220, h: 400, logo: [0.5, 0.33], size: 1.9, floor: 0.72, id: 'intro' })}
-    <div class="intro-text"><p class="intro-line">Ta salle est ouverte</p><p class="intro-sub">Aujourd’hui · ${esc(shortName(w))}</p></div>`;
+    <div class="intro-text"><p class="intro-line">Ta salle est ouverte</p><p class="intro-sub">Aujourd’hui · ${planned === 'S' ? 'Séance du jour' : planned === 'course' ? 'Course dehors' : 'Repos'}</p></div>`;
   document.body.append(el);
   let gone = false;
   const leave = () => {

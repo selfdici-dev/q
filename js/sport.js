@@ -78,8 +78,8 @@ export const MOVES = [
     id: 'declinees', cat: 'pousse', unit: 'pompes', target: 'Haut des pectoraux et épaules · buste droit',
     why: 'Pieds en hauteur, le haut du torse et l’avant des épaules travaillent : une ligne d’épaules nette.',
     steps: [
-      { name: 'Pompes déclinées (pieds sur le lit)', min: 5, max: 10, how: 'Pieds sur le bord du lit, mains au sol sous les épaules, corps droit. Poitrine vers le tapis.' },
-      { name: 'Pompes déclinées (pieds sur une chaise)', min: 5, max: 10, how: 'Pieds sur une chaise (plus haut), mains au sol, ventre serré. Descends en 2 s.' },
+      { name: 'Pompes déclinées (pieds sur les parallettes)', min: 5, max: 10, how: 'Pieds posés sur les parallettes, mains au sol sous les épaules, corps droit. Poitrine vers le tapis.' },
+      { name: 'Pompes déclinées (pieds sur le lit)', min: 5, max: 10, how: 'Pieds sur le bord du lit (plus haut), mains au sol, ventre serré. Descends en 2 s.' },
     ],
   },
   // ——— Tirage ou épaules (élastique) ———

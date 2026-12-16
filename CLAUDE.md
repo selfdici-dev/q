@@ -12,6 +12,11 @@ L'utilisateur est débutant : explique simplement, en français.
 - `js/summary.js`, `js/backup.js` : bilans à copier, sauvegarde (logique pure).
 - `js/challenges.js` : défis de la semaine (2 par lundi depuis le 21/12/2026, 3 avant avec l'arcade ; XP en plus) ; réussis dans `state.challenges[lundi]`.
 - Jeux et échecs retirés (déc. 2026) : `state.games` reste stocké mais n'est plus lu (sauf défis d'arcade d'avant) ; leurs trophées (et ceux des décors) sont `retired` dans `js/trophies.js`.
+- `js/sport.js` : la séance du jour `S` (déc. 2026, remplace A, B, M) : exercices par catégorie et étapes,
+  rotation, progression (`state.sport = { n, used, prog }`, `days[jour].sport`), 15 ou 20 min
+  (`state.settings.sportMin`), course (`days[jour].run`), photo et tour de taille de la semaine
+  (`days[jour].photo`, `days[jour].waist`) ; `js/photos.js` : les photos, seulement dans IndexedDB
+  (`cap-photos`), jamais dans localStorage ni la sauvegarde.
 - `js/routines.js` : routines du matin et du soir (gestes cochés dans `days[jour].routine`, hors chaîne).
 - `js/trophies.js` : trophées (bronze, argent, or), calculés depuis les données ; ceux annoncés
   (`state.settings.trophiesSeen`) restent gagnés.
@@ -52,7 +57,7 @@ L'utilisateur est débutant : explique simplement, en français.
 1. **Ne pas réécrire l'appli** : modifications ciblées, dans le style existant.
 2. **Ne pas changer la structure des données** (objet `state` dans
    `localStorage['cap-v1']`) : pas de champ renommé, déplacé ou supprimé.
-   Les IDs de séances (`A`, `B`, `M` ; `C` et `P`, retirées, restent dans l'historique : `RETIRED`
+   Les IDs de séances (`S` ; `A`, `B`, `M`, `C` et `P`, retirées, restent dans l'historique : `RETIRED`
    et `workoutById` de `js/data.js`) et d'habitudes sont stockés : ne pas les changer.
 3. **Un test pour chaque nouvelle logique** : la mettre dans un module sans DOM
    et la tester dans `tests/`.

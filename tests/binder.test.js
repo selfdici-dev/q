@@ -60,3 +60,15 @@ test('classeur : découvert dès sa première séance, jours comptés une fois, 
   assert.equal(binder({ days: null, records: 'x' }, ALL, WARMUP).found, 0);
   assert.equal(binder(undefined, ALL).found, 0);
 });
+
+test('classeur : un exercice de la séance du jour se découvre seulement quand elle l’a pioché', () => {
+  const state = { days: { '2026-12-16': { workouts: ['S'], sport: [{ m: ['pike', 'rowing', 'hollow'], ok: [] }] } } };
+  const b = binder(state, ALL, WARMUP);
+  const find = (n) => b.list.find((x) => x.name === baseName(n));
+  assert.equal(find('Pompes pike (négatives)').found, true);
+  assert.equal(find('Rowing penché à l’élastique').found, true);
+  assert.equal(find('Face pull assis à l’élastique').found, false);
+  assert.equal(find('Chin tucks').found, true); // la posture : à chaque séance du jour
+  assert.equal(find('Roue abdominale à genoux').found, false);
+  assert.ok(b.found < 20);
+});

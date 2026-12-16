@@ -1061,7 +1061,7 @@ function runCard(today) {
         <div class="row"><button class="btn small ghost" data-act="run-open">Corriger</button></div>`
       : `<div class="row run-form">
           <label>Durée (min)<input type="number" id="run-min" inputmode="numeric" min="1" max="600" value="${r?.min ?? ''}"></label>
-          <label>Distance (km)<input type="number" id="run-km" inputmode="decimal" step="0.1" min="0" max="100" value="${r?.km ?? ''}"></label>
+          <label>Distance (km)<input type="text" id="run-km" inputmode="decimal" placeholder="ex. 5,2" value="${r?.km ? String(r.km).replace('.', ',') : ''}"></label>
         </div>
         <div class="row"><button class="btn primary" data-act="run-save">Noter ma course</button>${r ? '<button class="btn ghost" data-act="run-del">Effacer</button>' : ''}</div>
         <p class="hint">La distance est facultative. Une course compte pour « Bouger », comme une séance.</p>`}
@@ -1082,7 +1082,7 @@ function bodyWeekCard(today) {
     <div class="card-head"><h2>${icon('camera')}Photo et tour de taille</h2><span class="pill ${due.any ? '' : 'ok'}">${due.any ? 'À faire cette semaine' : '✓ cette semaine'}</span></div>
     ${due.any ? `<p class="muted">Une fois par semaine, même endroit, même lumière, le matin à jeun : c’est l’évolution qui compte.</p>` : ''}
     <div class="row run-form">
-      <label>Tour de taille (cm)<input type="number" inputmode="decimal" step="0.5" min="40" max="200" data-field="waist" data-key="${today}" value="${d.waist ?? ''}"></label>
+      <label>Tour de taille (cm)<input type="text" inputmode="decimal" placeholder="ex. 80,5" data-field="waist" data-key="${today}" value="${Number.isFinite(d.waist) ? String(d.waist).replace('.', ',') : ''}"></label>
       <label class="btn${due.photo ? ' primary' : ''}">${icon('camera')}${d.photo ? 'Reprendre la photo' : 'Prendre la photo'}<input type="file" id="photo-in" accept="image/*" capture="user" hidden></label>
     </div>
     ${weeks.length ? `<ul class="tight body-weeks">${weeks.filter((w) => w.waist !== null).map((w) => `<li>Semaine du ${fr(w.monday)} : <strong>${cm(w.waist)}</strong>${w.diff ? ` <span class="${w.diff < 0 ? 'ok' : 'muted'}">(${w.diff > 0 ? '+' : ''}${String(w.diff).replace('.', ',')})</span>` : ''}</li>`).join('')}</ul>` : ''}
@@ -1694,7 +1694,7 @@ function testsBody() {
   const t = state.tests;
   const first = t[0];
   const last = t.at(-1);
-  return `<p class="hint">Fais-le maintenant, puis aux sprints 4, 8 et 12. Toujours après la séance M (échauffement), en arrêtant dès que la technique casse.</p>
+  return `<p class="hint">Fais-le maintenant, puis aux sprints 4, 8 et 12. Toujours après 5 min d’échauffement (la posture de la séance du jour), en arrêtant dès que la technique casse.</p>
     <div class="grid2">${TEST_FIELDS.map(([f, label, unit, hint]) => `<label>${label}${unit ? ` (${unit.trim()})` : ''}<small class="field-hint">${esc(hint)}</small><input type="number" inputmode="numeric" id="test-${f}"></label>`).join('')}</div>
     <div class="row"><button class="btn primary" data-act="test-save">Enregistrer le test du jour</button></div>
     ${t.length ? `<div class="table-wrap"><table class="tests">
@@ -2778,7 +2778,9 @@ document.addEventListener('change', (e) => {
   if (el.dataset.field) {
     const d = day(el.dataset.key);
     const num = ['weight', 'waist', 'screen', 'steps'].includes(el.dataset.field);
-    const v = el.value === '' ? null : num ? Number(el.value) : el.value;
+    // les nombres à virgule (80,5) passent aussi
+    const v = el.value === '' ? null : num ? Number(el.value.replace(',', '.')) : el.value;
+    if (num && v !== null && !Number.isFinite(v)) return toast('Ce n’est pas un nombre.');
     if (v === null) delete d[el.dataset.field];
     else d[el.dataset.field] = v;
     save();

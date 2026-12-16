@@ -123,7 +123,7 @@ export const SESSION = {
   fixed: true, // pas de niveau ni d'échauffement ajouté : elle a les siens (sport.js)
   desc: '15 min (ou 20 min dans les réglages), sur ton tapis : 3 min de posture (épaules, haut du dos, nuque), un circuit de 3 exercices qui changent à chaque séance (1 poussée, 1 tirage ou épaules, 1 abdos ou gainage), puis 2 min de retour au calme. Toutes tes répétitions réussies : la fois suivante est un peu plus dure.',
   exercises: MOVES.flatMap((m) => m.steps.map((s) => ({
-    name: s.name, work: 40, target: m.target, why: m.why,
+    name: s.name, move: m.id, work: 40, target: m.target, why: m.why,
     cue: s.hold ? `Objectif : 1 tenue jusqu’au bip. ${s.how}` : `Objectif : ${s.min} à ${s.max} ${m.unit}. ${s.how}`,
   }))).concat(
     POSTURE.map((x) => ({ name: x.name, work: 30, target: 'Haut du dos, épaules et cou · posture droite', cue: x.cue })),
@@ -578,9 +578,9 @@ export const HELP = {
   sport: {
     title: 'Comment marche la Salle',
     lines: [
-      'Touche « Lancer la séance » et pose le téléphone au sol : l’appli te guide, bips compris.',
-      'Chaque jour a sa séance (A, B ou M). Pas la forme ? La mobilité suffit.',
-      'À la fin, note la séance : après 2 « Facile » ou 2 « Dur » de suite, l’appli te propose un autre niveau.',
+      'Lance la séance et pose le téléphone au sol : 15 min guidées, les exercices changent à chaque fois.',
+      'À la fin : toutes tes répétitions ? Oui, la fois suivante sera un peu plus dure ; non, même niveau.',
+      'Note ta course en rentrant, et chaque semaine ta photo et ton tour de taille.',
     ],
   },
   manger: {

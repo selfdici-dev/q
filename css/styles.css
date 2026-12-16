@@ -1484,3 +1484,19 @@ label.steps-pick select { width: auto; min-height: 36px; padding: 0 10px; font-s
   .food { transition: transform 0.1s; }
   .food:active, .meal-step:active { transform: scale(0.96); }
 }
+
+/* Séance du jour : questions de fin, course, photo et tour de taille */
+.end-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; text-align: left; }
+.end-q p { margin: 0; flex: 1 1 180px; }
+.end-q .row { flex: 0 0 auto; }
+.run-form { flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.run-form label:not(.btn) { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; font-size: 0.9em; }
+.run-form input[type="number"] { width: 100%; }
+.body-weeks li .ok { color: var(--ok, #4caf50); }
+.photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); justify-content: center; gap: 10px; margin-top: 10px; }
+.photo-pair figure { margin: 0; text-align: center; }
+.photo-pair img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; background: rgba(127, 127, 127, 0.15); }
+.photo-pair figure.missing img { display: none; }
+.photo-pair figure.missing figcaption::after { content: ' · photo introuvable sur ce téléphone'; }
+.photo-pair figcaption { font-size: 0.85em; opacity: 0.8; margin-top: 4px; }
+.week .wk-S b, .week .wk-course b, .week .wk-repos b { font-size: 0.75em; }

@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dayPhase, daylightArt, nightHint, PHASE_NAMES } from '../js/daylight.js';
 import { hubSVG } from '../js/gym.js';
-import { DECORS } from '../js/decors.js';
 
 // Chaque balise ouverte est refermée, dans l'ordre (sinon le dessin casse).
 function wellFormed(svg) {
@@ -40,24 +39,23 @@ test('heure : en journée la salle reste telle quelle, les autres moments posent
   assert.match(daylightArt('soir').over, /tod-rays/);
   assert.notEqual(daylightArt('matin').defs, daylightArt('soir').defs);
   assert.match(daylightArt('nuit').over, /tod-sky/);
-  // une lune la nuit, sauf si le décor a déjà la sienne (le toit, le désert) ou son soleil (la plage)
+  // une lune la nuit (sauf si on la demande sans : moon false)
   assert.match(daylightArt('nuit').over, /moon-cut/);
   assert.doesNotMatch(daylightArt('nuit', { moon: false }).over, /moon-cut/);
-  for (const id of ['toit', 'desert', 'plage']) assert.doesNotMatch(hubSVG({ pick: 'B', id: 'm', decor: id, animate: false, phase: 'nuit' }), /moon-cut/, id);
-  assert.match(hubSVG({ pick: 'B', id: 'm', decor: 'salle', animate: false, phase: 'nuit' }), /moon-cut/);
+  assert.match(hubSVG({ pick: 'B', id: 'm', animate: false, phase: 'nuit' }), /moon-cut/);
   assert.doesNotMatch(daylightArt('crepuscule').over, /tod-sky/);
   // animations seulement si on les veut
   assert.match(daylightArt('nuit').over, /<animate/);
   for (const p of ['matin', 'soir', 'crepuscule', 'nuit']) assert.doesNotMatch(daylightArt(p, { animate: false }).over, /<animate/, p);
 });
 
-test('heure : chaque décor se dessine à chaque moment, sans couleur introuvable ni identifiant en double', () => {
+test('heure : la salle se dessine à chaque moment, sans couleur introuvable ni identifiant en double', () => {
   // en journée (et sans heure donnée) : pas de couche de lumière
-  assert.doesNotMatch(hubSVG({ pick: 'B', id: 'h', decor: 'salle', animate: false }), /hub-tod/);
-  assert.doesNotMatch(hubSVG({ pick: 'B', id: 'h', decor: 'salle', animate: false, phase: 'jour' }), /hub-tod/);
-  for (const { id } of DECORS) {
+  assert.doesNotMatch(hubSVG({ pick: 'B', id: 'h', animate: false }), /hub-tod/);
+  assert.doesNotMatch(hubSVG({ pick: 'B', id: 'h', animate: false, phase: 'jour' }), /hub-tod/);
+  for (const id of ['salle']) {
     for (const phase of ['matin', 'soir', 'crepuscule', 'nuit']) {
-      const svg = hubSVG({ pick: 'B', id: `t-${id}`, decor: id, animate: phase === 'nuit', phase });
+      const svg = hubSVG({ pick: 'B', id: `t-${id}`, animate: phase === 'nuit', phase });
       assert.ok(wellFormed(svg), `${id} ${phase}`);
       const all = ids(svg);
       assert.equal(new Set(all).size, all.length, `${id} ${phase} : identifiant en double`);

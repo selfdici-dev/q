@@ -11,7 +11,7 @@ L'utilisateur est débutant : explique simplement, en français.
 - `js/logic.js` : logique pure (dates, chaîne, sprints, XP, finance).
 - `js/summary.js`, `js/backup.js` : bilans à copier, sauvegarde (logique pure).
 - `js/challenges.js` : défis de la semaine (2 par lundi depuis le 21/12/2026, 3 avant avec l'arcade ; XP en plus) ; réussis dans `state.challenges[lundi]`.
-- Jeux et échecs retirés (déc. 2026) : `state.games` reste stocké mais n'est plus lu (sauf défis d'arcade d'avant) ; leurs trophées sont `retired` dans `js/trophies.js`.
+- Jeux et échecs retirés (déc. 2026) : `state.games` reste stocké mais n'est plus lu (sauf défis d'arcade d'avant) ; leurs trophées (et ceux des décors) sont `retired` dans `js/trophies.js`.
 - `js/routines.js` : routines du matin et du soir (gestes cochés dans `days[jour].routine`, hors chaîne).
 - `js/trophies.js` : trophées (bronze, argent, or), calculés depuis les données ; ceux annoncés
   (`state.settings.trophiesSeen`) restent gagnés.
@@ -22,10 +22,10 @@ L'utilisateur est débutant : explique simplement, en français.
 - `js/tree.js` : arbre du focus qui pousse pendant la session (unique par session, calculé).
 - `js/room.js` : décor de la salle vue de face (lecteur de séance, entrée) ; `js/gym.js` :
   la salle de l'onglet Salle, en maquette vue de dessus façon jeu vidéo (une plateforme
-  par séance, son personnage façon jeu vidéo : `js/heroes.js`, à l'échelle par `CAST`) ; `js/iso.js` : sa projection et ses formes de base ; `js/decors.js` : ses
-  décors à débloquer (salle, temple grec, grand hall…), choix dans `state.settings.decor` ;
+  par séance, son personnage façon jeu vidéo : `js/heroes.js`, à l'échelle par `CAST`) ; `js/iso.js` : sa projection et ses formes de base ; `js/decors.js` : son
+  décor (un seul, la salle ; les autres décors sont retirés, `state.settings.decor` n'est plus lu) ;
   `js/daylight.js` : sa lumière qui suit l'heure (matin, soir, nuit étoilée ; calculée, jamais stockée) ;
-  `js/seasons.js` : les décors de saison (Halloween, Noël, printemps, été : dates, trophées) ;
+  `js/seasons.js` : les saisons (Halloween, Noël, printemps, été : dates, trophées ; leurs décors sont retirés) ;
   `js/icons.js` : icônes au trait.
 - `js/compass.js` : la Boussole (Moi) : bilan de vie de la semaine en 10 domaines (gardé
   par lundi dans `state.compass.checks`), levier et action, journée type calée sur le réveil,

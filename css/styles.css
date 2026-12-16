@@ -1249,17 +1249,6 @@ details.card.more .rules { margin-top: 10px; }
 .tr-card.won.bronze .tr-medal { background: radial-gradient(circle at 35% 30%, #f3c39a, #b8714c 70%); color: #3a1f0e; box-shadow: 0 0 0 2px #e0a07a; }
 .tr-card.won.argent .tr-medal { background: radial-gradient(circle at 35% 30%, #ffffff, #aab4c2 70%); color: #2a3240; box-shadow: 0 0 0 2px #d6dde6; }
 .tr-card.won.or .tr-medal { background: radial-gradient(circle at 35% 30%, #fff1b8, #d4a63c 70%); color: #3a2605; box-shadow: 0 0 0 2px #f2d27a, 0 0 12px 2px rgb(231 199 107 / 0.45); }
-.decor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 12px; }
-.decor-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; border: 1px solid var(--card-line, var(--line)); border-radius: 16px; background: var(--card, var(--surface)); color: var(--text); font: inherit; text-align: left; overflow: hidden; cursor: pointer; transition: transform 0.12s; }
-.decor-card:not(:disabled):active { transform: scale(0.98); }
-.decor-card .decor-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 4px; }
-.decor-name { display: flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 700; font-size: 0.92rem; }
-.decor-name svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
-.decor-card small { padding: 0 10px; color: var(--muted); font-size: 0.76rem; line-height: 1.3; }
-.decor-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.decor-card.on small { color: var(--accent); font-weight: 700; }
-.decor-card.locked { cursor: default; }
-.decor-card.locked .decor-thumb { filter: saturate(0.35) brightness(0.6); }
 .decor-bar { display: block; height: 5px; margin: 2px 10px 0; border-radius: 999px; background: var(--track, rgb(127 127 127 / 0.2)); overflow: hidden; }
 /* Défis de la semaine (la Salle) */
 .defi-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

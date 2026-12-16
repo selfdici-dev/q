@@ -54,7 +54,7 @@ test('Fantôme : il dort dans la salle le soir tard et la nuit, pas le jour', ()
     if (!animate) assert.doesNotMatch(svg, /<animate/);
   }
   assert.match(hubSVG({ pick: 'B', phase: 'nuit' }), /class="hub-ghost"/);
-  assert.match(hubSVG({ pick: 'B', phase: 'crepuscule', decor: 'grec' }), /class="hub-ghost"/);
+  assert.match(hubSVG({ pick: 'B', phase: 'crepuscule' }), /class="hub-ghost"/);
   assert.doesNotMatch(hubSVG({ pick: 'B', phase: 'jour' }), /hub-ghost/);
   assert.doesNotMatch(hubSVG({ pick: 'B', phase: 'nuit', animate: false }), /<animate/);
   // sa zone à toucher ne cache pas le centre des postes

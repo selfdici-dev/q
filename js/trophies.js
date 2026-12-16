@@ -1,12 +1,12 @@
 // Les trophées : des médailles (bronze, argent, or) pour tes séances, ta
-// chaîne, ton niveau, tes routines et les décors. Recalculés depuis
+// chaîne, ton niveau, tes routines et les saisons. Recalculés depuis
 // tes données ; ceux déjà annoncés (settings.trophiesSeen) restent gagnés,
 // même si une chaîne casse ensuite. Logique pure, testée par tests/trophies.test.js.
-// Les trophées retirés (retired : ceux des jeux, enlevés de Cap) ne se
+// Les trophées retirés (retired : ceux des jeux et des décors, enlevés de Cap) ne se
 // gagnent plus et ne s'affichent plus ; ceux déjà gagnés comptent encore
 // pour les accessoires de ton double (outfit.js).
-import { chain } from './logic.js';
-import { DECORS, decorStats, decorStatus } from './decors.js';
+import { chain, levelInfo, totalXP } from './logic.js';
+import { routineStatus } from './routines.js';
 import { SEASONS, seasonWorkouts, dateFr } from './seasons.js';
 
 const T = (id, group, icon, name, desc, tier, kind, n) => ({ id, group, icon, name, desc, tier, need: { kind, n } });
@@ -43,30 +43,33 @@ export const TROPHIES = [
   R('g-ecole', 'Jeux', 'school', 'Élève d’échecs', 'Les 16 leçons de l’école d’échecs', 'bronze', 'echecsLecons', 16),
   R('g-tactique', 'Jeux', 'target', 'Tacticien', 'Les 12 problèmes d’échecs résolus', 'argent', 'echecsPb', 12),
   R('g-coriace', 'Jeux', 'knight', 'Échec et mat', 'Cap battu aux échecs au niveau Coriace', 'or', 'echecsCoriace', 1),
-  T('d3', 'Décors', 'map', 'Décorateur', '3 décors débloqués', 'bronze', 'decors', 3),
-  T('d8', 'Décors', 'map', 'Collectionneur', '8 décors débloqués', 'argent', 'decors', 8),
-  T('d17', 'Décors', 'map', 'Tous les mondes', `Les ${DECORS.length} décors débloqués`, 'or', 'decors', DECORS.length), // (l'identifiant date de 17 décors)
+  R('d3', 'Décors', 'map', 'Décorateur', '3 décors débloqués', 'bronze', 'decors', 3),
+  R('d8', 'Décors', 'map', 'Collectionneur', '8 décors débloqués', 'argent', 'decors', 8),
+  R('d17', 'Décors', 'map', 'Tous les mondes', 'Les 24 décors débloqués', 'or', 'decors', 24), // (l'identifiant date de 17 décors)
   // les saisons : des séances pendant la saison (seasons.js), la même année
   ...SEASONS.map((s) => T(`saison-${s.id}`, 'Saisons', s.icon, s.trophy, `${s.n} séances pendant « ${s.name} » (du ${dateFr(s.from)} au ${dateFr(s.to)})`, s.tier, s.id, s.n)),
 ];
 
 const fmt = (n) => Number(n).toLocaleString('fr-FR');
 const UNIT = {
-  workouts: 'séances', boxe: 'séances C', chain: 'jours de chaîne', routines: 'matins', soirs: 'soirs', blocs: 'points', serpent: 'fruits',
-  calc: 'points', code: 'codes', echo: 'touches', sudoku: 'sudokus', decors: 'décors', taquin4: 'taquin 4 × 4', sprint: 'm', pixels: 'dessins',
-  echecsLecons: 'leçons', echecsPb: 'problèmes', echecsCoriace: 'victoire contre Cap (Coriace)',
+  workouts: 'séances', boxe: 'séances C', chain: 'jours de chaîne', routines: 'matins', soirs: 'soirs',
   ...Object.fromEntries(SEASONS.map((s) => [s.id, 'séances pendant la saison'])),
 };
-const LEVELS = new Set(['level', 'gems', 'paires', 'briques']);
+const LEVELS = new Set(['level']);
 
-// Tes chiffres pour les trophées : ceux des décors, plus ta chaîne du jour
-// et tes décors débloqués.
+// Tes chiffres pour les trophées, recalculés depuis tes données : séances
+// faites (sans M, chacune une fois par jour), niveau, matins et soirs avec ta
+// routine, jours avec une séance C (cardio boxe), ta chaîne du jour, et tes
+// séances pendant chaque saison.
 export function trophyStats(state, today) {
-  const s = decorStats(state);
+  const days = Object.values(state.days ?? {});
   return {
-    ...s,
+    workouts: days.reduce((n, d) => n + new Set((d.workouts ?? []).filter((w) => w !== 'M')).size, 0),
+    level: levelInfo(totalXP(state)).level,
+    routines: days.filter((d) => routineStatus(d.routine, 'matin').complete).length,
+    soirs: days.filter((d) => routineStatus(d.routine, 'soir').complete).length,
+    boxe: days.filter((d) => (d.workouts ?? []).includes('C')).length,
     chain: state.settings?.startDate ? chain(state, today).count : 0,
-    decors: decorStatus(s).filter((d) => d.unlocked).length,
     ...seasonWorkouts(state.days), // séances pendant Halloween, Noël… (la meilleure année)
   };
 }
@@ -78,7 +81,7 @@ export function trophyStatus(stats = {}, seen = []) {
     const have = t.retired ? 0 : Math.max(0, Math.floor(Number(stats[t.need.kind]) || 0));
     const earned = (!t.retired && have >= t.need.n) || known.has(t.id);
     const shown = Math.min(have, t.need.n);
-    const label = earned ? t.desc : LEVELS.has(t.need.kind) ? `niveau ${shown} / ${t.need.n}` : `${fmt(shown)} / ${fmt(t.need.n)} ${UNIT[t.need.kind]}`;
+    const label = earned || t.retired ? t.desc : LEVELS.has(t.need.kind) ? `niveau ${shown} / ${t.need.n}` : `${fmt(shown)} / ${fmt(t.need.n)} ${UNIT[t.need.kind]}`;
     return { ...t, earned, pct: earned ? 1 : Math.min(1, have / t.need.n), label };
   });
 }

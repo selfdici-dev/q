@@ -1,8 +1,6 @@
 // La salle de l'onglet Salle, en maquette vue de dessus, façon jeu vidéo :
-// une pièce en biais (isométrique) habillée du décor choisi (decors.js : la
-// salle aux murs sombres, le temple grec, le grand hall…, chacun avec son
-// écran ou sa plaque qui affiche la séance choisie)
-// et une plateforme par séance, chacune avec son matériel et son perso (un
+// une pièce en biais (isométrique) habillée de son décor (decors.js : murs
+// sombres, écran qui affiche la séance choisie) et une plateforme par séance, chacune avec son matériel et son perso (un
 // personnage de jeu vidéo, heroes.js) : P à la barre de traction, C au sac de
 // boxe, M sur son tapis de yoga, A sur son tapis avec la roue, B sur ses
 // parallettes. Tous s'entraînent (la salle vit) ; le poste choisi s'allume
@@ -164,13 +162,13 @@ function wheel(x, y) {
 }
 
 // La salle entière. pick : poste choisi (son bonhomme bouge si animate) ;
-// id : préfixe des identifiants internes ; decor : son habillage (decors.js) ;
+// id : préfixe des identifiants internes ;
 // phase : le moment de la journée (daylight.js : matin, soir, nuit…) ; le soir
 // tard et la nuit, Fantôme, le loup blanc, dort sur le sol, contre le mur de gauche (clins.js).
-export function hubSVG({ pick = 'A', animate = true, id = 'hub', decor = 'salle', phase = 'jour' } = {}) {
+export function hubSVG({ pick = 'A', animate = true, id = 'hub', phase = 'jour' } = {}) {
   const u = (n) => `${id}-${n}`;
   // murs, sol, lumière et objets : ceux du décor
-  const art = decorArt(decor, { pick, title: shortName(pick), animate, u });
+  const art = decorArt({ pick, title: shortName(pick), animate, u });
   // la lumière de l'heure, posée sur tout le décor (rien en journée)
   const tod = daylightArt(phase, { u, animate, moon: !art.sky });
 

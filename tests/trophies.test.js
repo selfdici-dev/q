@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TROPHIES, trophyStats, trophyStatus, newTrophies } from '../js/trophies.js';
-import { DECORS } from '../js/decors.js';
 import { ICONS } from '../js/icons.js';
 
 test('trophées : des identifiants uniques, bronze, argent ou or, une icône qui existe', () => {
@@ -12,8 +11,6 @@ test('trophées : des identifiants uniques, bronze, argent ou or, une icône qui
     assert.ok(ICONS[t.icon], `${t.id} : icône ${t.icon}`);
     assert.ok(t.name && t.desc && t.group && t.need.n > 0, t.id);
   }
-  // le trophée « tous les décors » suit le nombre de décors
-  assert.equal(TROPHIES.find((t) => t.id === 'd17').need.n, DECORS.length);
 });
 
 test('trophées : gagnés au seuil exact, progression affichée, chiffres bizarres à zéro', () => {
@@ -56,9 +53,9 @@ test('trophées : les chiffres viennent de tes données (chaîne, décors)', () 
 
 test('trophées des jeux retirés : plus à gagner, mais ceux déjà gagnés restent (et comptent pour ton double)', () => {
   const retired = TROPHIES.filter((t) => t.retired);
-  assert.ok(retired.length >= 15 && retired.every((t) => t.group === 'Jeux'));
+  assert.ok(retired.length >= 18 && retired.every((t) => ['Jeux', 'Décors'].includes(t.group)));
   // même avec de vieux records, ils ne se gagnent plus
-  const stats = { blocs: 9999, echo: 50, echecsCoriace: 3 };
+  const stats = { blocs: 9999, echo: 50, echecsCoriace: 3, decors: 30 };
   assert.ok(trophyStatus(stats).filter((t) => t.retired).every((t) => !t.earned));
   assert.deepEqual(newTrophies([], stats).filter((t) => t.retired), []);
   // déjà annoncés : toujours gagnés

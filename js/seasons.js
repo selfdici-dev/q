@@ -1,9 +1,7 @@
-// Les décors de saison : ils reviennent chaque année, le temps de leur saison
-// (Halloween, Noël, le printemps, l'été). Rien à débloquer : pendant sa saison,
-// un décor se choisit dans « Décor », et un trophée récompense les séances
-// faites pendant la saison. Tout se calcule depuis la date et tes données,
-// rien n'est stocké (sauf, comme pour les autres décors, ce qui a déjà été
-// annoncé, dans settings.decorsSeen : « halloween@2026 »).
+// Les saisons (Halloween, Noël, le printemps, l'été) : elles reviennent chaque
+// année, et un trophée récompense les séances faites pendant la saison. Leurs
+// décors sont retirés de la Salle (name et desc restent pour les trophées).
+// Tout se calcule depuis la date et tes données, rien n'est stocké.
 // Logique pure (sans DOM), testée par tests/seasons.test.js.
 
 // from, to : [mois, jour], to compris (une saison peut passer le nouvel an).
@@ -38,23 +36,6 @@ export function seasonYear(s, key) {
 
 // La saison en cours ce jour-là (au plus une), ou null.
 export const seasonOn = (key) => SEASONS.find((s) => seasonYear(s, key) !== null) ?? null;
-
-// Chaque saison : ouverte ou non aujourd'hui, et quand elle finit ou revient.
-export function seasonStatus(today) {
-  return SEASONS.map((s) => {
-    const open = seasonYear(s, today) !== null;
-    return { ...s, open, label: open ? `Jusqu’au ${dateFr(s.to)}` : `Revient le ${dateFr(s.from)}` };
-  });
-}
-
-// La saison qui vient de s'ouvrir et qu'on ne t'a pas encore annoncée cette
-// année (seen : settings.decorsSeen), ou null. Son étiquette : « noel@2026 ».
-export function newSeason(seen, today) {
-  const s = seasonOn(today);
-  if (!s) return null;
-  const tag = `${s.id}@${seasonYear(s, today)}`;
-  return Array.isArray(seen) && seen.includes(tag) ? null : { ...s, tag };
-}
 
 // Tes séances pendant chaque saison (sans M, une fois par jour), la meilleure
 // année comptant : { halloween: 4, noel: 0, … }.

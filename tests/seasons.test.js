@@ -1,8 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SEASONS, seasonYear, seasonOn, seasonStatus, newSeason, seasonWorkouts, dateFr } from '../js/seasons.js';
-import { decorToShow, decorThumb, DECORS } from '../js/decors.js';
-import { hubSVG } from '../js/gym.js';
+import { SEASONS, seasonYear, seasonOn, seasonWorkouts, dateFr } from '../js/seasons.js';
 import { trophyStats, trophyStatus } from '../js/trophies.js';
 
 const S = Object.fromEntries(SEASONS.map((s) => [s.id, s]));
@@ -45,24 +43,6 @@ test('saisons : Halloween, Noël, printemps, été, bornes comprises ; Noël pas
   assert.equal(sp(dateFr([10, 15])), '15 octobre');
 });
 
-test('saisons : ce qui est ouvert aujourd’hui, jusqu’à quand, et quand ça revient', () => {
-  const st = seasonStatus('2026-11-01');
-  assert.deepEqual(st.filter((s) => s.open).map((s) => s.id), ['halloween']);
-  assert.equal(sp(st.find((s) => s.id === 'halloween').label), 'Jusqu’au 5 novembre');
-  assert.equal(sp(st.find((s) => s.id === 'noel').label), 'Revient le 1er décembre');
-  assert.deepEqual(seasonStatus('2026-06-15').filter((s) => s.open), []);
-  assert.equal(seasonOn('2026-12-25').id, 'noel');
-});
-
-test('saisons : annoncée une fois par an, et de nouveau l’année suivante', () => {
-  assert.equal(newSeason([], '2026-11-01').tag, 'halloween@2026');
-  assert.equal(newSeason(null, '2026-11-01').tag, 'halloween@2026');
-  assert.equal(newSeason(['salle', 'halloween@2026'], '2026-11-01'), null);
-  assert.equal(newSeason(['halloween@2026'], '2027-10-20').tag, 'halloween@2027');
-  assert.equal(newSeason([], '2026-06-15'), null);
-  assert.equal(newSeason(['noel@2026'], '2027-01-03'), null); // toujours le Noël de 2026
-});
-
 test('saisons : tes séances pendant la saison (sans M, une fois par jour), la meilleure année', () => {
   const days = {
     '2025-10-20': { workouts: ['A'] }, '2025-10-21': { workouts: ['B'] },
@@ -81,36 +61,3 @@ test('saisons : tes séances pendant la saison (sans M, une fois par jour), la m
   assert.equal(tr.find((t) => t.id === 'saison-noel').label, '2 / 10 séances pendant la saison');
 });
 
-test('saisons : le décor de saison se montre pendant sa saison, puis ton décor d’avant revient', () => {
-  const stats = { workouts: 20 }; // le temple grec est débloqué
-  assert.equal(decorToShow('halloween', stats, '2026-11-01'), 'halloween');
-  assert.equal(decorToShow('halloween', stats, '2026-11-10', 'grec'), 'grec');
-  assert.equal(decorToShow('halloween', { workouts: 2 }, '2026-11-10', 'grec'), 'salle'); // pas débloqué : la salle
-  assert.equal(decorToShow('halloween', stats, undefined, 'grec'), 'grec');
-  assert.equal(decorToShow('noel', stats, '2027-01-05'), 'noel');
-  assert.equal(decorToShow('grec', stats, '2026-11-01'), 'grec');
-});
-
-test('saisons : chaque décor de saison se dessine en entier, de jour comme de nuit', () => {
-  for (const { id } of SEASONS) {
-    for (const animate of [true, false]) {
-      for (const phase of ['jour', 'nuit']) {
-        const svg = hubSVG({ pick: 'B', id: `s-${id}`, decor: id, animate, phase });
-        assert.ok(wellFormed(svg), `${id} : balises mal fermées`);
-        assert.doesNotMatch(svg, /https?:|<script|\son\w+=|NaN|undefined|Infinity/, id);
-        const all = ids(svg);
-        assert.equal(new Set(all).size, all.length, `${id} : identifiant en double`);
-        assert.ok(refsOk(svg), `${id} : couleur introuvable`);
-        assert.match(svg, /SÉANCE B/, id);
-        assert.match(svg, /class="hub-screen"/, id);
-        assert.equal((svg.match(/class="hub-plat"/g) ?? []).length, 5, id);
-        if (!animate) assert.doesNotMatch(svg, /<animate/, `${id} : ça bouge alors qu’on réduit les animations`);
-      }
-    }
-  }
-  // leurs vignettes tiennent sur la même fiche que les autres décors
-  const sheet = [...SEASONS, ...DECORS].map(({ id }) => decorThumb(id)).join('');
-  assert.ok(wellFormed(sheet));
-  assert.equal(new Set(ids(sheet)).size, ids(sheet).length);
-  assert.ok(refsOk(sheet));
-});

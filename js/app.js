@@ -26,11 +26,9 @@ import { drawingSVG } from './drawings.js';
 import { icon } from './icons.js';
 import { roomSVG } from './room.js';
 import { hubSVG, hubLayout, HUB, HUB_VIEW, covers } from './gym.js';
-import { decorStats, decorStatus, decorToShow, decorThumb, newDecors } from './decors.js';
 import { ROUTINES, routineStatus, toggleRoutine, morningTime, wakeAt8 } from './routines.js';
 import { trophyStats, trophyStatus, newTrophies } from './trophies.js';
 import { dayPhase, nightHint } from './daylight.js';
-import { SEASONS, seasonStatus, newSeason, dateFr } from './seasons.js';
 import { avatarParams, avatarSVG, evolved, STAGES, STAGE_GAINS, gearIcon } from './avatar.js';
 import { rivalStatus } from './rival.js';
 import { binder } from './binder.js';
@@ -65,8 +63,8 @@ function freshState() {
       voice: false, // coach vocal pendant la séance
       voiceURI: 'auto',
       creatine: true, // case « Créatine » sous les habitudes, hors chaîne
-      decor: 'salle', // décor de la Salle (decors.js), parmi ceux débloqués
-      decorsSeen: ['salle'], // décors débloqués déjà annoncés
+      decor: 'salle', // ancien choix de décor (décors retirés : plus lu)
+      decorsSeen: ['salle'], // anciens décors annoncés (plus lu)
       trophiesSeen: [], // trophées gagnés déjà annoncés (ils restent gagnés)
       outfit: [], // accessoires que porte ton double (outfit.js)
       gearSeen: [], // accessoires débloqués déjà annoncés
@@ -534,12 +532,9 @@ function render() {
   tick();
 }
 
-// Un décor qui se débloque, un décor de saison qui arrive (une fois par an),
-// un trophée gagné : fêtés une fois, l'un après l'autre et après les autres
+// Un défi réussi, un trophée gagné, un accessoire : fêtés une fois, l'un après l'autre et après les autres
 // messages (fin de séance, niveau, entrée dans la salle) pour ne pas les cacher.
 const somethingToAnnounce = () => challengeNews(state, todayKey()).fresh.length > 0
-  || newDecors(state.settings.decorsSeen, decorStats(state)).length > 0
-  || Boolean(newSeason(state.settings.decorsSeen, todayKey()))
   || newTrophies(state.settings.trophiesSeen, trophyStats(state, todayKey())).length > 0
   || newGear(state.settings.gearSeen, gearNow().stats).length > 0;
 let unlockTimer = null;
@@ -551,9 +546,6 @@ function announceUnlocks() {
       return;
     }
     unlockTimer = null;
-    const fresh = newDecors(state.settings.decorsSeen, decorStats(state));
-    const season = newSeason(state.settings.decorsSeen, todayKey());
-    const seen = Array.isArray(state.settings.decorsSeen) ? state.settings.decorsSeen : ['salle'];
     const defis = challengeNews(state, todayKey());
     if (defis.fresh.length) {
       const week = challengeStatus(state, todayKey()).week;
@@ -562,14 +554,6 @@ function announceUnlocks() {
       save();
       const xp = defis.fresh.length * XP.challenge + (defis.all ? XP.challengeWeek : 0);
       celebrate(defis.all ? `Les ${challengeStatus(state, todayKey()).list.length} défis de la semaine réussis\u00a0: +${xp} XP` : defis.fresh.length > 1 ? `${defis.fresh.length} défis réussis\u00a0: +${xp} XP` : `Défi réussi\u00a0: ${defis.fresh[0].text} · +${xp} XP`);
-    } else if (fresh.length) {
-      state.settings.decorsSeen = [...seen, ...fresh.map((d) => d.id)];
-      save();
-      celebrate(fresh.length > 1 ? `${fresh.length} décors débloqués\u00a0: touche « Décor » dans la Salle` : `Décor débloqué\u00a0: ${fresh[0].name}`);
-    } else if (season) {
-      state.settings.decorsSeen = [...seen, season.tag];
-      save();
-      celebrate(`Décor de saison\u00a0: ${season.name}, jusqu’au ${dateFr(season.to)}. Touche « Décor »`);
     } else if (newTrophies(state.settings.trophiesSeen, trophyStats(state, todayKey())).length) {
       const won = newTrophies(state.settings.trophiesSeen, trophyStats(state, todayKey()));
       const known = Array.isArray(state.settings.trophiesSeen) ? state.settings.trophiesSeen : [];
@@ -1107,12 +1091,11 @@ function gymHub(planned, done, lvl) {
   // (niveau, XP), ton double et les boutons ; en bas, la séance choisie et son
   // bouton, comme dans un jeu.
   return `<section class="gym-hero hub immersive wo-${w.id}">
-    <div class="hub-stage"><div class="hub-world">${hubSVG({ pick, animate: !reduceMotion(), decor: decorToShow(state.settings.decor, decorStats(state), today, state.settings.decorBack), phase: shownPhase })}${hits}</div>
+    <div class="hub-stage"><div class="hub-world">${hubSVG({ pick, animate: !reduceMotion(), phase: shownPhase })}${hits}</div>
       <button class="hub-avatar" data-act="avatar" aria-label="Ton double : ${esc(lv.rank)}. Le voir et l’habiller">${avatarSVG(avatarParams(lv.level, chain(state, today).count), { animate: false, gear: myGear(), crop: true })}</button>
       <div class="hub-hud" aria-label="Niveau ${lv.level}, ${lv.into} sur ${lv.span} XP"><b>Niv. ${lv.level}</b><span class="hud-rank">${esc(lv.rank)}</span><span class="hud-bar">${tweenBar('gym-xp', (lv.into / lv.span) * 100)}</span><span class="hud-xp">${lv.into}/${lv.span} XP</span></div>
       <div class="hub-tools">
         <button class="hub-decor-btn hub-trophy-btn" data-act="trophies" aria-label="Tes trophées : ${trophyCount()}">${icon('trophy')}${trophyCount().split(' ')[0]}</button>
-        <button class="hub-decor-btn" data-act="decors" aria-label="Décors de ta salle">${icon('sparkles')}Décor</button>
         ${HELP.sport ? `<span class="hub-help">${helpBtn('sport')}</span>` : ''}
       </div>
       <div class="hub-panel">
@@ -1202,31 +1185,6 @@ function showRoutine(which) {
     return `<li><button class="routine-item${on ? ' on' : ''}" data-act="routine-toggle" data-w="${which}" data-id="${x.id}" aria-pressed="${on}"><span class="routine-box" aria-hidden="true">${icon('check')}</span><span class="routine-text"><strong>${esc(label)}</strong><small>${esc(x.sub)}</small></span></button></li>`;
   }).join('')}</ul>
     <p class="hint">Hors chaîne : une aide pour bien commencer et bien finir ta journée, pas une obligation.</p>`);
-}
-
-// Les décors de ta salle : ceux débloqués s'installent d'une touche, les
-// autres montrent ce qu'il reste à faire (séances, niveau, records d'arcade).
-function showDecors() {
-  const today = todayKey();
-  const list = decorStatus(decorStats(state));
-  const cur = decorToShow(state.settings.decor, decorStats(state), today, state.settings.decorBack);
-  const seasons = seasonStatus(today);
-  openSheet('Décors de ta salle', `<h3 class="tr-group">Décors de saison</h3>
-    <p class="hint">Ils reviennent chaque année, le temps de leur saison : pas besoin de les débloquer. À la fin de la saison, ton décor d’avant revient.</p>
-    <div class="decor-grid">${seasons.map((d) => `<button class="decor-card season${d.open ? '' : ' locked'}${d.id === cur ? ' on' : ''}" data-act="decor-pick" data-id="${d.id}"${d.open ? '' : ' disabled'} aria-pressed="${d.id === cur}">
-      ${decorThumb(d.id)}
-      <span class="decor-name">${d.open ? '' : icon('calendar')}${esc(d.name)}</span>
-      <small>${esc(d.id === cur ? `Installé · ${d.label.toLowerCase()}` : d.label)}</small>
-    </button>`).join('')}</div>
-    <h3 class="tr-group">Tes décors</h3>
-    <p class="hint">${list.filter((d) => d.unlocked).length} sur ${list.length} débloqués. Touche un décor débloqué pour l’installer.</p>
-    <div class="decor-grid">${list.map((d) => `<button class="decor-card${d.unlocked ? '' : ' locked'}${d.id === cur ? ' on' : ''}" data-act="decor-pick" data-id="${d.id}"${d.unlocked ? '' : ' disabled'} aria-pressed="${d.id === cur}">
-      ${decorThumb(d.id)}
-      <span class="decor-name">${d.unlocked ? '' : icon('lock')}${esc(d.name)}</span>
-      <small>${d.id === cur ? 'Installé' : esc(d.unlocked ? d.desc : d.label)}</small>
-      ${d.unlocked ? '' : `<span class="decor-bar" aria-hidden="true"><i style="width:${Math.round(d.pct * 100)}%"></i></span>`}
-    </button>`).join('')}</div>
-    <p class="hint">Une séance compte une fois par jour, sans compter M. Pour les jeux, c’est ta meilleure partie.</p>`);
 }
 
 // Mur des records : tes meilleurs chiffres, notés au repos pendant les séances.
@@ -2584,9 +2542,6 @@ const actions = {
   help(el) {
     showHelp(el.dataset.id);
   },
-  decors() {
-    showDecors();
-  },
   trophies() {
     showTrophies();
   },
@@ -2606,20 +2561,7 @@ const actions = {
     render();
     if (!before && routineStatus(d.routine, which).complete) celebrate(`${ROUTINES[which].title} faite`);
   },
-  'decor-pick'(el) {
-    const season = seasonStatus(todayKey()).find((x) => x.id === el.dataset.id);
-    const d = season ?? decorStatus(decorStats(state)).find((x) => x.id === el.dataset.id);
-    if (!(season ? season.open : d?.unlocked)) return;
-    // un décor de saison : le décor d'avant reviendra à la fin de la saison
-    if (season && !SEASONS.some((x) => x.id === state.settings.decor)) state.settings.decorBack = state.settings.decor ?? 'salle';
-    state.settings.decor = d.id;
-    save();
-    actions['sheet-close']();
-    render();
-    // on entre dans le nouveau décor
-    if (!reduceMotion()) $('.hub-stage')?.classList.add('arrive');
-    $('.hub-decor-btn')?.focus({ preventScroll: true });
-  },
+
   'sheet-close'() {
     $('#sheet').hidden = true;
     $('#sheet').innerHTML = '';

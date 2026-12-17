@@ -507,7 +507,7 @@ test('noter en une touche : 5 nombres autour de l’objectif, les oublis rattrap
 
 test('séance : taper vite sur un nombre ne zoome pas (pas de zoom au double-tap)', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/cap.css', import.meta.url), 'utf8');
   assert.match(css, /html \{[^}]*touch-action: manipulation/);
 });
 

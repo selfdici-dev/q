@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { solve, between, timeline, figureSVG, figureFor, frameBox, focusFor, explain, arrowPath, footPose, smoothFeet, handAngle, barAt, BODY, VIEW, BONES, LIMBS, JOINTS, MOVE_MIN, FLOOR_LIMIT, BAR_DIR } from '../js/figures.js';
 import { POSES } from '../js/poses.js';
 import { WORKOUTS, WARMUP } from '../js/data.js';
@@ -334,18 +333,6 @@ test('données : sur le dos, le regard est au plafond (face: -1 écrit dans la p
   for (const i of [5, 6, 7]) assert.deepEqual(lunge[i].footN, lunge[4].footN);
 });
 
-test('couleurs : secours sans color-mix, vignettes allégées', () => {
-  const css = readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
-  const luxe = readFileSync(new URL('../css/luxe.css', import.meta.url), 'utf8');
-  assert.match(css, /@supports not \(color: color-mix\(/);
-  // le secours couvre aussi tapis, parallettes et roue, avec des sélecteurs plus forts que les
-  // règles color-mix écrites après lui (sinon ces formes deviendraient noires)
-  const fallback = css.slice(css.indexOf('@supports not (color: color-mix('));
-  for (const sel of ['.fig rect.fig-mat', '.fig .fig-par rect', '.fig .fig-bar rect', '.fig .fig-wheel circle:not(.fig-hub)']) assert.ok(fallback.slice(0, fallback.indexOf('\n}')).includes(sel), sel);
-  assert.match(luxe, /\.ex-fig \.fig-ghost, \.ex-fig \.fig-move/);
-  for (const token of ['--fig-shoe', '--fig-hair', '--figure-move', '--fig-line']) assert.match(luxe, new RegExp(`${token}:`));
-});
-
 test('barre : les mains ne la lâchent pas ; suspendu, ni sol ni tapis ; australiennes, pieds au sol', () => {
   const bar = Object.entries(POSES).filter(([, fig]) => fig.bar);
   assert.deepEqual(bar.map(([n]) => n).sort(), ['Relevés de genoux suspendu', 'Suspension à la barre', 'Tractions', 'Tractions australiennes']);
@@ -533,7 +520,4 @@ test('style lisse : un seul contour par membre, par buste et par tête ; aucun t
     const defs = svg.slice(svg.indexOf('<defs>'), svg.indexOf('</defs>'));
     assert.doesNotMatch(defs, /fig-o/, name);
   }
-  const css = readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /\.fig \.fig-skin, \.fig \.fig-joint, \.fig \.fig-hand, \.fig \.fig-head, \.fig \.fig-hair, \.fig \.fig-shoe \{ stroke: none; \}/);
-  assert.match(css, /\.fig \.fig-o \{[^}]*stroke-width: 0\.7/);
 });

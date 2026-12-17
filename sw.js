@@ -1,11 +1,11 @@
 // Cache hors ligne. Incrémente VERSION à chaque modification des fichiers.
-const VERSION = 'cap-v160';
+const VERSION = 'cap-v159';
 const FILES = [
-  './', './index.html', './css/styles.css', './css/luxe.css', './css/neon.css', './css/motion.css', './manifest.webmanifest',
+  './', './index.html', './css/styles.css', './css/luxe.css', './css/cuivre.css', './manifest.webmanifest',
   './js/app.js', './js/logic.js', './js/data.js',
   './js/money.js', './js/finance-data.js', './js/quotes.js', './js/summary.js',
   './js/backup.js', './js/figures.js', './js/poses.js', './js/avatar.js', './js/tree.js', './js/icons.js', './js/room.js', './js/gym.js',
-  './js/drawings.js', './js/drawings-data.js', './js/iso.js', './js/decors.js', './js/routines.js', './js/trophies.js', './js/daylight.js', './js/seasons.js', './js/outfit.js', './js/challenges.js', './js/heroes.js', './js/heroes-data.js', './js/rival.js', './js/binder.js', './js/deficit.js', './js/clins.js', './js/body.js', './js/compass.js', './js/maxing.js', './js/sport.js', './js/photos.js', './js/me.js',
+  './js/drawings.js', './js/drawings-data.js', './js/iso.js', './js/decors.js', './js/routines.js', './js/trophies.js', './js/daylight.js', './js/seasons.js', './js/outfit.js', './js/challenges.js', './js/heroes.js', './js/heroes-data.js', './js/rival.js', './js/binder.js', './js/deficit.js', './js/clins.js', './js/body.js', './js/compass.js', './js/maxing.js', './js/sport.js', './js/photos.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 // Dessins des exercices (img/ex/<slug>-<n>.webp, n images par geste ; liste

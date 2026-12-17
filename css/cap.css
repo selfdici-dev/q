@@ -539,6 +539,7 @@ html[data-dir="back"]::view-transition-new(view) { animation-name: vt-in-back; }
 .legend { display: flex; gap: var(--s2); flex-wrap: wrap; color: var(--text-2); font-size: var(--fs-s); }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .legend .cell { width: 12px; height: 12px; display: inline-block; }
+.rec-val { flex-direction: column; align-items: flex-end; gap: 0; min-width: 64px; text-align: right; }
 .record b { font-size: var(--fs-m); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .record.fresh .tile { background: var(--accent); color: var(--accent-ink); }
 .spark { width: 100%; height: 64px; }

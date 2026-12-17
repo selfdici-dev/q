@@ -679,9 +679,9 @@ function viewFood() {
           <span class="item-text"><strong>${esc(nbsp(f?.name ?? m.f))}${m.n !== 1 ? ` ×${half(m.n)}` : ''}</strong><small>${fmtInt(m.n * m.kcal)} kcal · ${Math.round(m.n * m.p)} g prot.</small></span>
           <span class="step-btns"><button class="icon-btn" data-act="meal-step" data-f="${esc(m.f)}" data-v="-0.5" aria-label="Une demi-portion en moins">${icon('minus')}</button><button class="icon-btn" data-act="meal-step" data-f="${esc(m.f)}" data-v="0.5" aria-label="Une demi-portion en plus">${icon('plus')}</button></span></li>`;
       }).join('')}</ul>` : '<p class="hint">Rien de noté pour l’instant.</p>'}
-      <button class="btn primary lg block" data-act="food-open">${icon('plus')}Ajouter un repas</button>
-      ${state.settings.creatine ? `<button class="item quest lvl-${d.creatine ? 2 : 0}" data-act="creatine" aria-pressed="${!!d.creatine}" style="border-top:1px solid var(--line);border-bottom:0">
+      ${state.settings.creatine ? `<button class="item quest lvl-${d.creatine ? 2 : 0}" data-act="creatine" aria-pressed="${!!d.creatine}" style="border-top:1px solid var(--line)">
         <span class="q-dot" aria-hidden="true">${icon('check')}</span><span class="item-text"><strong>Créatine</strong><small>1 dose de 3 g · hors chaîne</small></span></button>` : ''}
+      <button class="btn primary lg block" data-act="food-open">${icon('plus')}Ajouter un repas</button>
     </section>
     <div class="section-title"><h2>Recettes</h2><span class="hint">${KITCHEN.length} recettes</span></div>
     <section class="card flush">
@@ -822,7 +822,7 @@ function progSport() {
       <div class="card-head" style="padding-top:var(--s2)"><h2>Records</h2>${wall.length ? `<span class="pill">${wall.length}</span>` : ''}</div>
       ${wall.length ? `<ul class="list">${wall.map((r) => `<li class="item record${r.fresh ? ' fresh' : ''}"><span class="tile">${icon('trophy')}</span>
         <span class="item-text"><strong>${esc(r.label)}</strong><small>${r.fresh ? `Nouveau · +${r.gain}` : esc(shortDate(r.date))}</small></span>
-        <span class="item-end"><b>${r.best}</b>&nbsp;<small>${esc(r.unit)}</small></span></li>`).join('')}</ul>`
+        <span class="item-end rec-val"><b>${r.best}</b><small>${esc(r.unit)}</small></span></li>`).join('')}</ul>`
         : '<p class="hint" style="padding-bottom:var(--s2)">Pendant les repos de la séance, touche le nombre que tu as fait : tes records s’affichent ici.</p>'}
     </section>`;
 }
@@ -968,6 +968,7 @@ function sessionEnd() {
 }
 
 const PHASE = { work: 'Effort', rest: 'Repos', warm: 'Posture', calm: 'Retour au calme', prep: 'Départ' };
+const TOP = { warm: 'Échauffement', calm: 'Retour au calme', prep: 'C’est parti' };
 
 function renderPlayer() {
   const el = $('#player');
@@ -1013,7 +1014,10 @@ function renderPlayer() {
   el.innerHTML = `
     <div class="pl-top">
       <button class="icon-btn" data-act="player-stop" aria-label="Arrêter la séance">${icon('x')}</button>
-      <p class="eyebrow">${s.round ? `Tour ${s.round} sur ${s.rounds}` : esc(PHASE[s.kind])}</p>
+      <p class="eyebrow">${s.round ? `Tour ${s.round} sur ${s.rounds}` : (() => {
+        const same = player.steps.filter((x) => x.kind === s.kind);
+        return same.length > 1 ? `${esc(TOP[s.kind])} · ${same.indexOf(s) + 1} sur ${same.length}` : esc(TOP[s.kind]);
+      })()}</p>
       ${synth ? `<button class="icon-btn" data-act="voice-toggle" aria-pressed="${state.settings.voice}" aria-label="${state.settings.voice ? 'Couper le coach vocal' : 'Activer le coach vocal'}">${icon(state.settings.voice ? 'volume' : 'volume-x')}</button>` : '<span style="width:48px"></span>'}
     </div>
     <div class="pl-steps" aria-hidden="true">${seg}</div>

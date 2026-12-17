@@ -1,5 +1,5 @@
 // Cache hors ligne. Incrémente VERSION à chaque modification des fichiers.
-const VERSION = 'cap-v162';
+const VERSION = 'cap-v163';
 const FILES = [
   './', './index.html', './css/cap.css', './manifest.webmanifest',
   './js/app.js', './js/logic.js', './js/data.js', './js/sport.js', './js/kitchen.js',

@@ -177,7 +177,7 @@ export const PROTEIN_CHIPS = ['oeufs', 'skyr', 'fromage-blanc', 'steak', 'thon',
 // short : nom court des boutons protéines de Jour (sinon le premier mot).
 export const FOOD_CATS = [['repas', 'Mes repas'], ['prot', 'Protéines'], ['fec', 'Féculents'], ['vert', 'Fruits et légumes'], ['lait', 'Laitiers'], ['extra', 'Extras'], ['boire', 'Boissons']];
 export const FOODS = [
-  // Ses repas, en une touche : les recettes de RECIPES (meal), avec les mêmes
+  // Ses repas, en une touche : les recettes de js/kitchen.js (meal), avec les mêmes
   // calories et protéines (un test le vérifie). Une portion = le repas entier.
   { id: 'r-patates-steaks', cat: 'repas', emoji: '🥔', name: 'Patates et steaks', portion: '400 g de patates, 2 steaks 12 %', kcal: 770, p: 48 },
   { id: 'r-omelette-thon', cat: 'repas', emoji: '🍳', name: 'Omelette au thon', portion: '3 œufs, 1 boîte de thon, maïs', kcal: 370, p: 46 },
@@ -337,79 +337,7 @@ export const TEA_TIPS = [
   'À éviter : thés « détox » ou « minceur » (souvent laxatifs), gélules de thé vert, thés glacés sucrés.',
 ];
 
-// Recettes de débutant : peu d’ustensiles, ingrédients de supermarché, riches en protéines.
-export const RECIPES = [
-  // Ses recettes, avec ce qu'il a dans ses placards : ce que chacune apporte
-  // (gives), calculé pour des steaks hachés Charal à 12 % de 100 g.
-  {
-    name: 'Patates paprika au four et steaks',
-    meal: 'r-patates-steaks', // le bouton de « Mes repas » qui le note
-    time: '35 min (dont 30 min de four)',
-    items: '400 g de pommes de terre, 2 steaks hachés surgelés (12 %), 2 carottes, paprika, 2 ou 3 pulvérisations d’huile, sel',
-    steps: 'Four à 200 °C. Coupe les patates en cubes avec la peau, et les carottes en bâtons. Sur la plaque : 2 ou 3 pulvérisations d’huile, paprika, sel, mélange. 30 à 35 min, en retournant à mi-cuisson. Les steaks à la poêle sans matière grasse, 4 à 5 min par face.',
-    gives: '≈ 770 kcal · ≈ 48 g de protéines. Le bon : les patates cuites au four ou à l’eau sont l’aliment qui cale le plus (en frites, beaucoup moins), avec du potassium et des fibres dans la peau ; les steaks apportent fer, zinc et vitamine B12. Le moins bon : 12 % de gras, c’est 24 g de gras pour les deux steaks ; en 5 %, ≈ 60 kcal de moins par steak, pour autant de protéines.',
-  },
-  {
-    name: 'Omelette au thon',
-    meal: 'r-omelette-thon', // le bouton de « Mes repas » qui le note
-    time: '10 min',
-    items: '3 œufs, 1 boîte de thon au naturel, 2 cuillères à soupe de maïs, 1 pulvérisation d’huile, sel, poivre, paprika',
-    steps: 'Égoutte le thon. Bats les œufs, ajoute le thon et le maïs. Poêle chaude à peine huilée, 4 à 5 min à feu moyen, plie en deux.',
-    gives: '≈ 370 kcal · ≈ 46 g de protéines. Le bon : le meilleur rapport protéines et calories de tes placards ; ça cale pour la soirée. Le moins bon : presque pas de légumes : ajoute des carottes râpées à côté.',
-  },
-  {
-    name: 'Salade pois chiches, thon et œufs',
-    meal: 'r-salade-pois-chiches', // le bouton de « Mes repas » qui le note
-    time: '15 min (dont 10 min pour les œufs)',
-    items: '½ boîte de pois chiches (≈ 130 g égouttés), 1 boîte de thon au naturel, 3 cuillères à soupe de maïs, 2 carottes râpées, 2 œufs, 1 cuillère à café d’huile d’olive, vinaigre ou citron, sel, poivre',
-    steps: 'Œufs 10 min dans l’eau bouillante, puis sous l’eau froide. Rince les pois chiches. Mélange tout, assaisonne avec l’huile et le vinaigre.',
-    gives: '≈ 580 kcal · ≈ 50 g de protéines. Le bon : les fibres des pois chiches et des carottes calent longtemps. Le moins bon : la vinaigrette du commerce est très grasse ; fais la tienne, 1 cuillère à café d’huile suffit.',
-  },
-  {
-    name: 'Poulet fermier et patates au four',
-    meal: 'r-poulet-patates', // le bouton de « Mes repas » qui le note
-    time: '35 min (dont 30 min de four)',
-    items: '175 g de blanc de poulet (la moitié d’une barquette de 350 g), 300 g de pommes de terre, 2 carottes, paprika, 2 ou 3 pulvérisations d’huile, sel',
-    steps: 'Patates et carottes au four comme d’habitude (200 °C, 30 à 35 min). Coupe le poulet en morceaux et saisis-le 6 à 8 min à feu vif, bien cuit à cœur.',
-    gives: '≈ 520 kcal · ≈ 47 g de protéines. Le bon : le poulet, c’est presque que des protéines, très peu de gras. Le moins bon : rien, c’est ton repas le plus léger. Si tu as encore faim, ajoute des patates plutôt que de grignoter après.',
-  },
-  {
-    name: 'Omelette complète',
-    time: '10 min',
-    items: '3 œufs, 1 tranche de jambon, 1 poignée d’épinards ou de champignons, 1 tranche de pain complet',
-    steps: 'Bats les œufs avec sel et poivre. Fais revenir les légumes 2 min dans une poêle huilée, verse les œufs, ajoute le jambon, plie quand le dessus est presque pris.',
-  },
-  {
-    name: 'Pâtes thon-tomate',
-    time: '15 min',
-    items: '80 g de pâtes (poids cru), 1 boîte de thon au naturel, 150 g de sauce tomate, 1 poignée de haricots verts surgelés',
-    steps: 'Cuis les pâtes et les haricots dans la même eau. Égoutte, ajoute sauce tomate et thon, chauffe 1 min.',
-  },
-  {
-    name: 'Riz poulet-légumes',
-    time: '20 min',
-    items: '1 filet de poulet, 70 g de riz cru (ou un sachet micro-ondes), 200 g de poêlée de légumes surgelée, sauce soja',
-    steps: 'Coupe le poulet en dés, saisis-le 6-7 min à feu vif. Ajoute les légumes surgelés 5 min, un trait de sauce soja. Sers avec le riz.',
-  },
-  {
-    name: 'Bol skyr du matin',
-    time: '2 min',
-    items: '150-200 g de skyr ou fromage blanc, 1 banane ou des fruits rouges surgelés, 30 g de flocons d’avoine',
-    steps: 'Tout dans un bol. C’est le petit-déjeuner anti-grignotage le plus simple qui existe.',
-  },
-  {
-    name: 'Wraps au poulet',
-    time: '10 min',
-    items: '2 galettes de blé, 1 filet de poulet ou du poulet cuit, salade, tomate, 1 cuillère de fromage frais',
-    steps: 'Poêle le poulet en lamelles. Tartine les galettes de fromage frais, ajoute poulet, salade et tomate, roule.',
-  },
-  {
-    name: 'Lentilles-saucisse (version légère)',
-    time: '15 min',
-    items: '1 boîte de lentilles cuites, 1 saucisse de volaille, 1 oignon, carottes',
-    steps: 'Fais revenir l’oignon et la saucisse en rondelles, ajoute les carottes en rondelles et les lentilles égouttées, laisse chauffer 8 min.',
-  },
-];
+// Les recettes sont dans js/kitchen.js (étapes détaillées, quantités en cuillères).
 
 // Démonstration vidéo : recherche YouTube (un lien de recherche ne casse pas, une vidéo précise si).
 // Certains exercices se trouvent mieux avec leur nom anglais.

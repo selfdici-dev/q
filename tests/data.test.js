@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORKOUTS, RETIRED, workoutById, WEEK_PLAN, PLAN_WORDS, WARMUP, HELP, demoUrl, baseName, sessionOf, RECIPES, DAY_PLAN, FOOD_COLORS, FOOD_TREATS, FOOD_RULES, DEFAULT_RULES, PROTEIN_CHIPS, FOODS, FOOD_CATS, SNACKS, SNACK_TEST, TEA_TIPS } from '../js/data.js';
+import { WORKOUTS, RETIRED, workoutById, WEEK_PLAN, PLAN_WORDS, WARMUP, HELP, demoUrl, baseName, sessionOf, DAY_PLAN, FOOD_COLORS, FOOD_TREATS, FOOD_RULES, DEFAULT_RULES, PROTEIN_CHIPS, FOODS, FOOD_CATS, SNACKS, SNACK_TEST, TEA_TIPS } from '../js/data.js';
 import { goalOf } from '../js/logic.js';
 import { MOVES } from '../js/sport.js';
 
@@ -294,28 +294,3 @@ test('A, version flemme : ses 3 exercices, 3 tours, ≈ 8 min, sans échauffemen
   assert.equal(sessionOf(workoutById('B'), 'flemme').exercises.length, workoutById('B').exercises.length);
 });
 
-test('recettes : ses placards d’abord, et ce que chacune apporte (calories, protéines, le bon et le moins bon)', () => {
-  for (const r of RECIPES) assert.ok(r.name && r.time && r.items && r.steps, r.name);
-  const mine = RECIPES.filter((r) => r.gives);
-  assert.ok(mine.length >= 4);
-  assert.equal(RECIPES.indexOf(mine[0]), 0); // en tête de la liste
-  for (const r of mine) {
-    assert.match(r.gives, /^≈ \d+ kcal · ≈ \d+ g de protéines\. Le bon : .+ Le moins bon : /, r.name);
-    const p = Number(r.gives.match(/≈ (\d+) g de protéines/)[1]);
-    assert.ok(p >= 40, `${r.name} : ${p} g`); // 2 repas par jour : ≈ 60 g chacun pour viser 120 g
-  }
-  assert.ok(mine.some((r) => /patates/i.test(r.name)) && mine.some((r) => /omelette au thon/i.test(r.name)));
-});
-
-test('mes repas en une touche : chaque recette à lui a son bouton, avec les mêmes calories et protéines', () => {
-  assert.equal(FOOD_CATS[0][0], 'repas'); // la première famille affichée
-  const mine = RECIPES.filter((r) => r.meal);
-  assert.ok(mine.length >= 4);
-  assert.deepEqual(FOODS.filter((f) => f.cat === 'repas').map((f) => f.id).sort(), mine.map((r) => r.meal).sort());
-  for (const r of mine) {
-    const f = FOODS.find((x) => x.id === r.meal);
-    const [, kcal, p] = r.gives.match(/^≈ (\d+) kcal · ≈ (\d+) g de protéines/);
-    assert.deepEqual([f.kcal, f.p], [Number(kcal), Number(p)], r.name);
-    assert.ok(f.name.length <= 22, f.name); // tient sur un bouton
-  }
-});

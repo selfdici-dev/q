@@ -49,7 +49,10 @@ L'utilisateur est débutant : explique simplement, en français.
 - `js/data.js`, `js/finance-data.js`, `js/quotes.js` : contenu (séances, leçons…).
 - `css/styles.css` : styles de base ; `css/luxe.css` : structure du design
   (verre, cartes, jetons de couleur), chargé après ; `css/cuivre.css` : couleurs
-  « Cuivre » (noir chaud, cuivre, crème, bois, bleu glacé), chargé en dernier.
+  « Cuivre » (noir chaud, cuivre, crème, bois, bleu glacé) ; `css/seance.css` : la séance du jour
+  premium (carte `.hub-panel` de la Salle et lecteur `.player`, fond vivant `#player-fx`, minuteur en
+  cercle, ressorts, médaille de fin), chargé en dernier ; `js/seance-fx.js` : sa logique pure (anneau,
+  chiffres qui défilent, poussière de lumière, nombres qui montent).
 - `tests/*.test.js` : tests `node --test`. `sw.js` : cache hors ligne.
 
 ## Règles

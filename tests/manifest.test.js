@@ -9,7 +9,7 @@ const app = readFileSync(new URL('js/app.js', root), 'utf8');
 test('icône de Cap : des raccourcis (appui long) vers les onglets', () => {
   assert.ok(Array.isArray(m.shortcuts) && m.shortcuts.length >= 2 && m.shortcuts.length <= 4);
   const tabs = new Set([...app.matchAll(/\{ id: '(\w+)', label:/g)].map((x) => x[1]));
-  assert.ok(tabs.size === 4, 'les 4 onglets');
+  assert.ok(tabs.size === 3, 'les 3 onglets');
   for (const s of m.shortcuts) {
     assert.ok(s.name && s.short_name.length <= 12 && s.description, s.name);
     const url = new URL(s.url, 'https://exemple.fr/cap/');

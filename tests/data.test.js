@@ -272,7 +272,6 @@ test('journal des repas : des aliments courants, en portions, avec des repères 
 });
 
 test('A, version flemme : ses 3 exercices, 3 tours, ≈ 8 min, sans échauffement, et elle compte comme A', async () => {
-  const { figureFor, focusFor } = await import('../js/figures.js');
   const A = workoutById('A');
   const f = sessionOf(A, 'flemme');
   assert.equal(f.id, 'A');
@@ -284,8 +283,6 @@ test('A, version flemme : ses 3 exercices, 3 tours, ≈ 8 min, sans échauffemen
   assert.ok(secs >= 6 * 60 && secs <= 10 * 60, `${secs} s`);
   for (const e of f.exercises) {
     assert.match(e.cue, /^Objectif : \d/, e.name);
-    assert.ok(figureFor(e.name), `bonhomme manquant : ${e.name}`);
-    assert.ok(focusFor(e.target).length, `rien d’allumé : ${e.name}`);
     assert.ok(Number.isInteger(e.work) && e.work >= 20 && e.work <= 60, e.name);
   }
   // sans demande, ou pour une séance sans version flemme : la séance entière

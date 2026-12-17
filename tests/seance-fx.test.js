@@ -40,3 +40,11 @@ test('séance : les nombres de la fin montent jusqu’à leur valeur', () => {
   assert.equal(countAt(30, 2), 30);
   assert.ok(countAt(30, 0.5) > 15); // départ rapide
 });
+
+test('shortCue : une consigne courte, en une ligne', async () => {
+  const { shortCue } = await import('../js/seance-fx.js');
+  assert.equal(shortCue('Debout, bras tendus sur les côtés : petits cercles. Change de sens.'), 'Debout, bras tendus sur les côtés');
+  assert.equal(shortCue('Dos droit. Respire.'), 'Dos droit');
+  assert.ok(shortCue('Allongé sur le dos, genoux pliés, pieds au sol, bras le long du corps, paumes vers le bas').length <= 48);
+  assert.equal(shortCue(undefined), '');
+});

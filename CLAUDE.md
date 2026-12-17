@@ -7,31 +7,33 @@ L'utilisateur est débutant : explique simplement, en français.
 
 ## Fichiers
 
-Refonte de décembre 2026 : 4 onglets (Aujourd'hui, Séance, Manger, Progrès),
+Refonte de décembre 2026 (« Orbite ») : 3 onglets (Aujourd'hui, Séance, Progrès),
 réglages derrière la roue dentée (`#reglages`). Les anciennes adresses
-(`#jour`, `#sport`, `#moi`, `#argent`…) mènent au bon onglet.
+(`#jour`, `#sport`, `#moi`, `#argent`, `#manger`…) mènent au bon onglet.
+Le symbole de l'app est l'anneau d'orbite lumineux : la journée (accueil),
+le minuteur (séance, point blanc + traînée), le niveau (Progrès).
 
 - `js/app.js` : vues et événements (DOM). `js/money.js` : la partie Argent (dans Progrès).
 - `js/logic.js` : logique pure (dates, chaîne, sprints, XP, finance).
-- `js/summary.js`, `js/backup.js` : bilans à copier, sauvegarde (logique pure).
+- `js/summary.js`, `js/backup.js` : bilans à copier (dans les réglages), sauvegarde (logique pure).
 - `js/sport.js` : la séance du jour `S` : exercices par catégorie et étapes, rotation,
   progression (`state.sport = { n, used, prog }`, `days[jour].sport`), 15 ou 20 min
-  (`state.settings.sportMin`), course (`days[jour].run`), tour de taille de la semaine (`days[jour].waist`).
-- `js/kitchen.js` : recettes de l'onglet Manger (étapes détaillées, quantités en cuillères,
-  jamais en ml) ; « J'ai mangé ça » note l'aliment de `FOODS` (data.js) ou la recette (`k-…`).
-- `js/picto.js` : pictogrammes au trait des exercices, en boucle (SMIL) ; le mouvement vient
-  des poses de `js/poses.js` jouées par le moteur de `js/figures.js` (son ancien dessin
-  des bonshommes n'est plus affiché).
+  (`state.settings.sportMin`), course (`days[jour].run`).
+- `js/orbit.js` : l'orbite de la journée (séance, 3 quêtes, course), le nombre de séances
+  (étoiles de Progrès), la poussière d'étoiles du fond. `state.ui.orbitDay` : le jour où
+  l'anneau complet a déjà été fêté.
 - `js/routines.js` : gardé pour les bilans (`summary.js`) et le réveil à 8 h.
-- `js/icons.js` : icônes au trait. `js/seance-fx.js` : anneau, chiffres qui défilent, nombres qui montent.
+- `js/icons.js` : icônes au trait. `js/seance-fx.js` : anneau, chiffres qui défilent, nombres qui montent, consigne courte.
 - `js/data.js`, `js/finance-data.js` : contenu (séances, aliments, leçons…).
-- `css/cap.css` : le système de design, seule feuille : jetons (couleurs sombres, un seul accent
-  cuivre, 3 tailles de texte 13/17/40 px, espacements multiples de 8 px, rayons 12 et 24 px,
-  ressort), puis les composants (carte, bouton, liste, onglets, contrôle segmenté, fiche du bas).
+- `css/cap.css` : le système de design, seule feuille : jetons (noir bleuté, verre flouté, un seul
+  accent chaud, texte fin 13/17/34 px et 64 px pour les grands chiffres, espacements multiples de
+  8 px, rayons 12 et 24 px, ressorts), puis les composants (carte, bouton, liste, onglets, orbites).
 - Retirés de l'écran (déc. 2026), données gardées et toujours comptées (XP, chaîne) : ton double,
   rival, défis, trophées, boussole, Vrai ou bullshit, livres, programme, photo de la semaine
   (photos toujours dans IndexedDB `cap-photos`), jeux, décors, focus, révisions, routines,
-  sommeil, leçons sur le corps, déficit. Leurs modules et images sont supprimés.
+  sommeil, leçons sur le corps, déficit ; puis (2ᵉ refonte) l'onglet Manger, les recettes, la
+  créatine, le tour de taille, l'anti-TikTok, la chaîne affichée, le sprint, les records et
+  courses de Progrès, les pictogrammes des exercices. Leurs modules et images sont supprimés.
 - `tests/*.test.js` : tests `node --test`. `sw.js` : cache hors ligne.
 
 ## Règles

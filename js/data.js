@@ -177,7 +177,7 @@ export const PROTEIN_CHIPS = ['oeufs', 'skyr', 'fromage-blanc', 'steak', 'thon',
 // short : nom court des boutons protéines de Jour (sinon le premier mot).
 export const FOOD_CATS = [['repas', 'Mes repas'], ['prot', 'Protéines'], ['fec', 'Féculents'], ['vert', 'Fruits et légumes'], ['lait', 'Laitiers'], ['extra', 'Extras'], ['boire', 'Boissons']];
 export const FOODS = [
-  // Ses repas, en une touche : les recettes de js/kitchen.js (meal), avec les mêmes
+  // Ses repas, en une touche : les anciennes recettes (onglet Manger retiré), avec les mêmes
   // calories et protéines (un test le vérifie). Une portion = le repas entier.
   { id: 'r-patates-steaks', cat: 'repas', emoji: '🥔', name: 'Patates et steaks', portion: '400 g de patates, 2 steaks 12 %', kcal: 770, p: 48 },
   { id: 'r-omelette-thon', cat: 'repas', emoji: '🍳', name: 'Omelette au thon', portion: '3 œufs, 1 boîte de thon, maïs', kcal: 370, p: 46 },
@@ -337,7 +337,7 @@ export const TEA_TIPS = [
   'À éviter : thés « détox » ou « minceur » (souvent laxatifs), gélules de thé vert, thés glacés sucrés.',
 ];
 
-// Les recettes sont dans js/kitchen.js (étapes détaillées, quantités en cuillères).
+// Les recettes (ancien onglet Manger) sont retirées ; les repas notés restent dans days[].meals.
 
 // Démonstration vidéo : recherche YouTube (un lien de recherche ne casse pas, une vidéo précise si).
 // Certains exercices se trouvent mieux avec leur nom anglais.

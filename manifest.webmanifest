@@ -1,13 +1,13 @@
 {
   "name": "Cap",
   "short_name": "Cap",
-  "description": "Ta séance, tes quêtes, ta chaîne : tenir le cap, un jour à la fois.",
+  "description": "Ta séance, tes quêtes, ta journée en orbite : tenir le cap, un jour à la fois.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0a09",
-  "theme_color": "#0b0a09",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -41,10 +41,10 @@
       ]
     },
     {
-      "name": "Manger",
-      "short_name": "Manger",
-      "description": "Tes repas du jour et tes recettes",
-      "url": "./#manger",
+      "name": "Mes progrès",
+      "short_name": "Progrès",
+      "description": "Ton niveau et ta régularité",
+      "url": "./#progres",
       "icons": [
         {
           "src": "icons/icon-192.png",

@@ -56,3 +56,11 @@ export function countAt(value, t) {
   const k = Math.max(0, Math.min(1, t));
   return Math.round(value * (1 - (1 - k) ** 3));
 }
+
+// La consigne en une ligne pendant la séance : la première phrase, jusqu'aux
+// deux-points, raccourcie à la virgule si elle reste trop longue.
+export function shortCue(text, max = 48) {
+  let t = String(text ?? '').split('. ')[0].replace(/\.$/, '').split(' : ')[0].trim();
+  while (t.length > max && t.includes(', ')) t = t.slice(0, t.lastIndexOf(', '));
+  return t;
+}

@@ -38,6 +38,7 @@ import { rivalStatus } from './rival.js';
 import { binder } from './binder.js';
 import { deficitSummary } from './deficit.js';
 import { clin, ghostHere, ghostZone } from './clins.js';
+import { ringFill, rollDigits, dust, countAt } from './seance-fx.js';
 import { BODY_LESSONS, bodyDone, bodyScore } from './body.js';
 import { SLOTS, gearStats, gearStatus, wornGear, wearGear, newGear } from './outfit.js';
 import { challengeStatus, updateChallenges, challengeNews } from './challenges.js';
@@ -210,6 +211,102 @@ function celebrate(msg) {
   document.body.appendChild(box);
   navigator.vibrate?.([30, 40, 30]);
   setTimeout(() => box.remove(), 2200);
+}
+
+// ---------- Effets de la séance du jour ----------
+// Vibration aux moments clés. Android : navigator.vibrate. iPhone (Safari ne
+// sait pas vibrer) : un interrupteur caché qu'on bascule déclenche le petit
+// « clic » du Taptic Engine (iOS 18 et plus) ; ailleurs, rien ne se passe.
+let hapticSwitch = null;
+function haptic(pattern = 10) {
+  if (navigator.vibrate?.(pattern)) return;
+  try {
+    if (!hapticSwitch) {
+      hapticSwitch = document.createElement('label');
+      hapticSwitch.className = 'haptic';
+      hapticSwitch.setAttribute('aria-hidden', 'true');
+      hapticSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+      document.body.appendChild(hapticSwitch);
+    }
+    hapticSwitch.click();
+  } catch { /* pas de vibration */ }
+}
+
+// Le fond vivant du lecteur, derrière l'écran (il ne se redessine pas à chaque
+// étape, pour que les mouvements lents continuent) : des halos de lumière qui
+// dérivent à des vitesses différentes et une poussière de lumière qui monte.
+function playerFx(cls) {
+  let fx = $('#player-fx');
+  if (cls === null) {
+    if (fx) fx.hidden = true;
+    return;
+  }
+  if (!fx) {
+    fx = document.createElement('div');
+    fx.id = 'player-fx';
+    fx.setAttribute('aria-hidden', 'true');
+    fx.innerHTML = `<div class="fx-layer fx-far"><i class="fx-glow g1"></i><i class="fx-glow g2"></i></div>
+      <div class="fx-layer fx-near"><i class="fx-glow g3"></i></div>
+      <div class="fx-dust">${dust(18).map((d) => `<i style="left:${d.x}%;width:${d.size}px;height:${d.size}px;opacity:${d.opacity};--dur:${d.dur}s;--delay:${d.delay}s;--drift:${d.drift}px"></i>`).join('')}</div>
+      <div class="fx-vignette"></div>`;
+    $('#player').before(fx);
+  }
+  fx.hidden = false;
+  fx.className = `fx ${cls}`;
+}
+
+// Chiffres qui défilent : chaque chiffre qui change glisse vers le haut et le
+// nouveau arrive par le bas (seulement celui qui change).
+function setClock(el, text) {
+  const prev = el.dataset.v ?? '';
+  if (prev === text) return;
+  el.dataset.v = text;
+  el.setAttribute('aria-label', text);
+  if (reduceMotion() || !prev) {
+    el.innerHTML = [...text].map((ch) => `<span class="dg"><b>${ch}</b></span>`).join('');
+    return;
+  }
+  const olds = [...el.querySelectorAll('.dg')];
+  el.innerHTML = rollDigits(prev, text).map((d, i) => {
+    const was = olds[olds.length - text.length + i]?.textContent.trim().slice(-1) ?? '';
+    return d.changed ? `<span class="dg roll"><b class="out">${was}</b><b class="in">${d.ch}</b></span>` : `<span class="dg"><b>${d.ch}</b></span>`;
+  }).join('');
+}
+
+// Une gerbe d'étincelles (fin de séance, record battu) : depuis un élément ou le centre.
+function sparks(from, count = 30) {
+  if (reduceMotion()) return;
+  const r = from?.getBoundingClientRect?.();
+  const x = r ? r.left + r.width / 2 : innerWidth / 2;
+  const y = r ? r.top + r.height / 2 : innerHeight * 0.36;
+  const box = document.createElement('div');
+  box.className = 'sparks';
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('i');
+    const a = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+    const v = (r ? 60 : 110) + Math.random() * (r ? 80 : 160);
+    c.style.cssText = `left:${x}px;top:${y}px;--bx:${(Math.cos(a) * v).toFixed(1)}px;--by:${(Math.sin(a) * v - 30).toFixed(1)}px;--s:${(0.6 + Math.random() * 0.9).toFixed(2)};animation-delay:${(Math.random() * 0.08).toFixed(2)}s`;
+    box.appendChild(c);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 1600);
+}
+
+// Les nombres de la fin de séance montent de 0 à leur valeur.
+function countUp(root) {
+  const els = [...root.querySelectorAll('[data-count]')];
+  if (!els.length) return;
+  if (reduceMotion()) {
+    for (const e of els) e.textContent = e.dataset.count;
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = (now - t0) / 1100;
+    for (const e of els) e.textContent = countAt(Number(e.dataset.count), t);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 // Copie dans le presse-papiers (rien ne sort de l'appareil). Si le navigateur
@@ -1538,11 +1635,17 @@ function sessionEnd() {
       <div class="row">${[['1', 'Oui'], ['0', 'Non']].map(([v, t]) => `<button class="seg ${oks[i] === (v === '1') ? 'on' : ''}" data-act="end-ok" data-i="${i}" data-v="${v}" aria-pressed="${oks[i] === (v === '1')}"${answered ? ' disabled' : ''}>${t}</button>`).join('')}</div>
     </div>`).join('');
   const next = answered ? planSession(state.sport, state.records).moves : null;
+  const kcal = sessionKcal(player.steps, player.workout.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT);
+  const mins = Math.round(player.steps.reduce((t, x) => t + x.secs, 0) / 60);
   return `<div class="player-main">
+      <div class="win-medal${player.winShown ? ' still' : ''}" aria-hidden="true"><span class="win-rays"></span><span class="win-disc">${icon('trophy', 'big-ico')}</span></div>
       <p class="eyebrow">Séance terminée</p>
-      <h2>Séance du jour</h2>
-      ${icon('trophy', 'big-ico')}
-      <p class="muted">≈ ${sessionKcal(player.steps, player.workout.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT)} kcal brûlées (estimation)</p>
+      <h2>Bien joué.</h2>
+      <div class="win-stats">
+        <div><b data-count="${XP.workout}">${XP.workout}</b><small>XP</small></div>
+        <div><b data-count="${mins}">${mins}</b><small>min</small></div>
+        <div><b data-count="${kcal}">${kcal}</b><small>kcal (estim.)</small></div>
+      </div>
       ${answered
         ? `<p class="cue">C’est noté. ${oks.some(Boolean) ? 'Ce que tu as réussi sera un peu plus dur la prochaine fois.' : 'Même niveau la prochaine fois : tu y arriveras.'}</p>
           <p class="hint">Prochaine séance : ${next.map((m) => esc(m.name)).join(' · ')}</p>`
@@ -1558,12 +1661,22 @@ function renderPlayer() {
   if (!player) {
     el.hidden = true;
     el.innerHTML = '';
+    playerFx(null);
     return;
   }
   el.hidden = false;
   if (player.done && player.plan) {
-    el.className = 'player done';
+    const first = !player.winShown;
+    el.className = `player done${first ? '' : ' still'}`;
+    playerFx('done');
     el.innerHTML = sessionEnd();
+    player.winShown = true;
+    if (first) {
+      // la vraie fête : étincelles, nombres qui montent, vibration
+      countUp(el);
+      setTimeout(() => sparks($('.win-medal', el), 44), 180);
+      haptic([30, 50, 30, 50, 60]);
+    }
     return;
   }
   if (player.done) {
@@ -1589,6 +1702,8 @@ function renderPlayer() {
   const fresh = player.shown !== player.i;
   player.shown = player.i;
   el.className = `player ${s.kind} ${player.endAt ? '' : 'paused'}`;
+  playerFx(`${s.kind}${player.endAt ? '' : ' paused'}`);
+  const fill = ringFill(player.remaining, s.secs);
   // Lisible du sol : l'écran se remplit de couleur à mesure que le temps passe
   // (or = effort, bleu = repos), chronomètre géant, gros boutons.
   el.innerHTML = `
@@ -1608,7 +1723,15 @@ function renderPlayer() {
       ${s.why && s.kind === 'work' ? `<p class="why">${esc(s.why)}</p>` : ''}
       ${s.kind === 'rest' ? logRow() : ''}
       ${stageFig(s.kind === 'work' || s.kind === 'warm' || s.kind === 'calm' ? figure(s.name, s.target) : figure(next?.name, next?.target), fresh && player.i === 0)}
-      <div class="clock huge" id="player-clock">${fmtStep(player.remaining)}</div>
+      <div class="dial">
+        <svg class="dial-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="dial-track" cx="100" cy="100" r="92" pathLength="100"/>
+          <circle class="dial-ticks" cx="100" cy="100" r="80" pathLength="120"/>
+          <circle class="dial-fill" id="player-ring" cx="100" cy="100" r="92" pathLength="100" style="stroke-dashoffset:${(100 * (1 - fill)).toFixed(2)}"/>
+        </svg>
+        <span class="dial-head" id="player-head" style="--a:${(fill * 360).toFixed(1)}deg" aria-hidden="true"></span>
+        <div class="clock huge" id="player-clock" role="timer"></div>
+      </div>
       ${s.kind === 'rest' ? '' : `<p class="cue">${esc(s.cue)}</p>
       <button class="btn ghost small cue-more" data-act="cue-open">${icon('book-open')}Lire la consigne</button>`}
       ${s.kind === 'work' ? `<p class="demo"><a href="${demoUrl(s.name)}" target="_blank" rel="noopener">Voir une démo vidéo</a></p>` : ''}
@@ -1629,6 +1752,7 @@ function renderPlayer() {
       <p class="cue-full-text">${esc(s.cue)}</p>
       <button class="btn primary wide" data-act="cue-close">${player.cueResume ? 'Compris, on reprend' : 'Fermer'}</button>
     </div>` : ''}`;
+  setClock($('#player-clock', el), fmtStep(player.remaining));
   if (player.cueOpen) $('.cue-full [data-act="cue-close"]', el)?.focus({ preventScroll: true });
 }
 
@@ -1680,7 +1804,10 @@ function finishWorkout() {
   renderPlayer();
   render();
   const nod = clin('seance', today); // un clin d'œil à Game of Thrones, certains jours
-  celebrate(`Séance terminée · +30 XP${nod ? ` · ${nod}` : ''}`);
+  // la fête est sur l'écran de fin (médaille, étincelles, nombres) ; le message
+  // ne garde que le clin d'œil, certains jours
+  if (nod) toast(nod);
+  else if (reduceMotion()) toast('Séance terminée · +30 XP');
 }
 
 const TEST_FIELDS = [
@@ -2100,13 +2227,17 @@ function tick() {
   if (player?.endAt) {
     player.remaining = Math.max(0, Math.ceil((player.endAt - Date.now()) / 1000));
     const c = $('#player-clock');
-    if (c) c.textContent = fmtStep(player.remaining);
+    if (c) setClock(c, fmtStep(player.remaining));
+    // le cercle se remplit en continu (4 fois par seconde, lissé par une transition)
+    const f = ringFill((player.endAt - Date.now()) / 1000, player.steps[player.i].secs);
+    $('#player-ring')?.style.setProperty('stroke-dashoffset', (100 * (1 - f)).toFixed(2));
+    $('#player-head')?.style.setProperty('--a', `${(f * 360).toFixed(1)}deg`);
     $('#player-clock')?.classList.toggle('hurry', player.remaining <= 3);
     const fill = $('#player-fill');
     if (fill) fill.style.transform = `scaleY(${Math.min(1, 1 - (player.endAt - Date.now()) / 1000 / player.steps[player.i].secs)})`;
     if (player.remaining <= 3 && player.remaining > 0 && player.lastBeep !== player.remaining) {
       player.lastBeep = player.remaining;
-      navigator.vibrate?.(60);
+      haptic(40);
       tone(660, 0.09); // 3, 2, 1…
     }
     if (player.remaining === 0) {
@@ -2292,10 +2423,13 @@ const actions = {
     player.logged = new Set([...(player.logged ?? []), l.idx]);
     player.noted = { ...player.noted, [l.idx]: { key, prev, value } };
     if (gain !== null) player.plaque = { idx: l.idx, name: baseName(l.s.name), round: l.s.round ?? 1, value, unit: l.goal.unit, gain, was: prev.best };
-    navigator.vibrate?.(gain !== null ? [12, 60, 18] : 8);
+    haptic(gain !== null ? [20, 60, 20, 60, 40] : 8);
     save();
     renderPlayer();
-    if (gain !== null) say(`Nouveau record : ${value} ${l.goal.unit}.`);
+    if (gain !== null) {
+      say(`Nouveau record : ${value} ${l.goal.unit}.`);
+      sparks($('.plaque-new'), 34); // la plaque neuve jette des étincelles
+    }
   },
   // « Corriger » : on remet le record d'avant et on renote
   'reps-undo'(el) {

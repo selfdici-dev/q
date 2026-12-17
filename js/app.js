@@ -235,7 +235,7 @@ function haptic(pattern = 10) {
 // Le fond vivant du lecteur, derrière l'écran (il ne se redessine pas à chaque
 // étape, pour que les mouvements lents continuent) : des halos de lumière qui
 // dérivent à des vitesses différentes et une poussière de lumière qui monte.
-function playerFx(cls) {
+function playerFx(cls, wave = false) {
   let fx = $('#player-fx');
   if (cls === null) {
     if (fx) fx.hidden = true;
@@ -248,11 +248,18 @@ function playerFx(cls) {
     fx.innerHTML = `<div class="fx-layer fx-far"><i class="fx-glow g1"></i><i class="fx-glow g2"></i></div>
       <div class="fx-layer fx-near"><i class="fx-glow g3"></i></div>
       <div class="fx-dust">${dust(18).map((d) => `<i style="left:${d.x}%;width:${d.size}px;height:${d.size}px;opacity:${d.opacity};--dur:${d.dur}s;--delay:${d.delay}s;--drift:${d.drift}px"></i>`).join('')}</div>
-      <div class="fx-vignette"></div>`;
+      <div class="fx-wave"></div><div class="fx-vignette"></div>`;
     $('#player').before(fx);
   }
   fx.hidden = false;
   fx.className = `fx ${cls}`;
+  // nouvelle étape : une vague de lumière traverse l'écran de bas en haut
+  if (wave && !reduceMotion()) {
+    const w = $('.fx-wave', fx);
+    w.classList.remove('go');
+    void w.offsetWidth;
+    w.classList.add('go');
+  }
 }
 
 // Chiffres qui défilent : chaque chiffre qui change glisse vers le haut et le
@@ -1638,7 +1645,7 @@ function sessionEnd() {
   const kcal = sessionKcal(player.steps, player.workout.met, lastValue(state, 'weight') ?? DEFAULT_WEIGHT);
   const mins = Math.round(player.steps.reduce((t, x) => t + x.secs, 0) / 60);
   return `<div class="player-main">
-      <div class="win-medal${player.winShown ? ' still' : ''}" aria-hidden="true"><span class="win-rays"></span><span class="win-disc">${icon('trophy', 'big-ico')}</span></div>
+      <div class="win-medal${player.winShown ? ' still' : ''}" aria-hidden="true"><span class="win-rays"></span><svg class="win-ring" viewBox="0 0 140 140"><circle cx="70" cy="70" r="66" pathLength="100"/></svg><span class="win-disc">${icon('trophy', 'big-ico')}<i class="win-shine"></i></span></div>
       <p class="eyebrow">Séance terminée</p>
       <h2>Bien joué.</h2>
       <div class="win-stats">
@@ -1702,7 +1709,7 @@ function renderPlayer() {
   const fresh = player.shown !== player.i;
   player.shown = player.i;
   el.className = `player ${s.kind} ${player.endAt ? '' : 'paused'}`;
-  playerFx(`${s.kind}${player.endAt ? '' : ' paused'}`);
+  playerFx(`${s.kind}${player.endAt ? '' : ' paused'}`, fresh && player.i > 0);
   const fill = ringFill(player.remaining, s.secs);
   // Lisible du sol : l'écran se remplit de couleur à mesure que le temps passe
   // (or = effort, bleu = repos), chronomètre géant, gros boutons.
@@ -1731,6 +1738,7 @@ function renderPlayer() {
         </svg>
         <span class="dial-head" id="player-head" style="--a:${(fill * 360).toFixed(1)}deg" aria-hidden="true"></span>
         <div class="clock huge" id="player-clock" role="timer"></div>
+        ${s.kind === 'rest' ? '<span class="breath" aria-hidden="true"><i>Inspire</i><i>Expire</i></span>' : ''}
       </div>
       ${s.kind === 'rest' ? '' : `<p class="cue">${esc(s.cue)}</p>
       <button class="btn ghost small cue-more" data-act="cue-open">${icon('book-open')}Lire la consigne</button>`}

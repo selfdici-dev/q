@@ -1,7 +1,7 @@
 /* =====================================================================
    Cap · système de design « Orbite » (décembre 2026)
    Une seule feuille. Tout part des jetons ci-dessous : noir bleuté profond,
-   verre légèrement flouté, une seule couleur d'accent chaude et lumineuse,
+   verre légèrement flouté, une seule couleur d'accent bleu clair lumineuse (ambiance « Glacier »),
    du blanc qui brille, une typographie fine avec de grands chiffres,
    des espacements en multiples de 8 px et des ressorts.
    Le symbole de l'app : l'anneau d'orbite lumineux (accueil, séance, progrès).
@@ -10,29 +10,29 @@
 :root {
   color-scheme: dark;
 
-  /* Couleurs : noir bleuté, verre, texte blanc froid, un seul accent chaud. */
-  --bg: #05070d;
+  /* Couleurs « Glacier » : bleu nuit, verre, texte blanc, un seul accent bleu clair lumineux. */
+  --bg: #040a15;
   --glass: linear-gradient(180deg, color-mix(in srgb, var(--tint) 7%, transparent), color-mix(in srgb, var(--tint) 2.5%, transparent));
   --surface: color-mix(in srgb, var(--panel) 62%, transparent);
   --surface-2: color-mix(in srgb, var(--tint) 7%, transparent);
   --surface-3: color-mix(in srgb, var(--tint) 12%, transparent);
   --line: color-mix(in srgb, var(--tint) 9%, transparent);
   --line-strong: color-mix(in srgb, var(--tint) 18%, transparent);
-  --text: #f4f6ff;
-  --text-2: #9ba4ba;
-  --text-3: #5f687e;
-  --accent: #ffb26b;
-  --accent-hi: #ffd6a8;
-  --accent-ink: #1e1104;
+  --text: #f1f8ff;
+  --text-2: #93a7be;
+  --text-3: #586b82;
+  --accent: #5cc8ff;
+  --accent-hi: #c2ecff;
+  --accent-ink: #021220;
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --accent-glow: color-mix(in srgb, var(--accent) 50%, transparent);
-  --star: #fff8ee;
+  --star: #eaf7ff;
   --star-core: #fff;
   --text-strong: #fff;
-  --tint: #becdff;
-  --tint-2: #5a78ff;
-  --panel: #10141f;
-  --bg-top: #0b1020;
+  --tint: #bfe2ff;
+  --tint-2: #3aa0ff;
+  --panel: #0b1626;
+  --bg-top: #0b1d36;
 
   /* Typographie fine : San Francisco sur iPhone (Inter ailleurs), grands chiffres. */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
@@ -73,29 +73,6 @@
   --t-mid: 320ms;
   --t-slow: 560ms;
 }
-
-/* ---------- Ambiances à essayer (le choix se fera plus tard dans les réglages) ---------- */
-
-html[data-theme="volt"] {
-  --bg: #000; --bg-top: #0b0f05; --panel: #0f110d; --tint: #dfe5d8; --tint-2: #c6ff3d;
-  --text: #f5f7f2; --text-2: #9ca296; --text-3: #5f6559; --text-strong: #fff;
-  --accent: #c6ff3d; --accent-hi: #e8ffab; --accent-ink: #0e1500; --star: #f4ffe0;
-}
-html[data-theme="glacier"] {
-  --bg: #040a15; --bg-top: #0b1d36; --panel: #0b1626; --tint: #bfe2ff; --tint-2: #3aa0ff;
-  --text: #f1f8ff; --text-2: #93a7be; --text-3: #586b82; --text-strong: #fff;
-  --accent: #5cc8ff; --accent-hi: #c2ecff; --accent-ink: #021220; --star: #eaf7ff;
-}
-html[data-theme="clair"] {
-  color-scheme: light;
-  --bg: #f2f0eb; --bg-top: #fbfaf7; --panel: #ffffff; --tint: #22305a; --tint-2: #ff7a59;
-  --text: #141823; --text-2: #5b6372; --text-3: #9aa1ad; --text-strong: #141823;
-  --accent: #2f5bff; --accent-hi: #8aa2ff; --accent-ink: #ffffff; --accent-glow: color-mix(in srgb, var(--accent) 30%, transparent);
-  --star: #2f5bff; --star-core: #fff;
-}
-html[data-theme="clair"] .sky i:not(.neb) { filter: invert(1); opacity: 0.18; }
-html[data-theme="clair"] .card, html[data-theme="clair"] #tabs { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 16px 32px -24px rgba(20, 30, 60, 0.3); }
-html[data-theme="clair"] .o-center b, html[data-theme="clair"] .orbit-dial .clock > .num { text-shadow: none; }
 
 /* ---------- Base ---------- */
 

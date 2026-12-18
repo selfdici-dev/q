@@ -23,7 +23,7 @@ Les réglages (sauvegarde, bilan à copier pour Claude, durée de la séance, co
 
 ## Design
 
-Un seul système de design (`css/cap.css`), « Orbite » : noir profond légèrement bleuté, poussière d’étoiles très discrète qui bouge lentement, panneaux en verre légèrement flouté, une seule couleur d’accent chaude et lumineuse, du blanc qui brille, une typographie fine avec de grands chiffres. Les zones de l’encoche et de la barre du bas de l’iPhone sont respectées. Animations : transitions entre onglets, boutons à ressort, vibrations légères, fiches qui s’ouvrent depuis l’endroit touché, chiffres qui défilent, minuteur en orbite à 60 images par seconde ; tout s’arrête si le téléphone demande de réduire les animations.
+Un seul système de design (`css/cap.css`), « Orbite », ambiance « Glacier » : bleu nuit profond, poussière d’étoiles très discrète qui bouge lentement, panneaux en verre légèrement flouté, une seule couleur d’accent bleu clair lumineuse, du blanc qui brille, une typographie fine avec de grands chiffres. Les zones de l’encoche et de la barre du bas de l’iPhone sont respectées. Animations : transitions entre onglets, boutons à ressort, vibrations légères, fiches qui s’ouvrent depuis l’endroit touché, chiffres qui défilent, minuteur en orbite à 60 images par seconde ; tout s’arrête si le téléphone demande de réduire les animations.
 
 ## Ce qui a été retiré de l’écran (décembre 2026)
 

@@ -26,7 +26,7 @@ le minuteur (séance, point blanc + traînée), le niveau (Progrès).
 - `js/icons.js` : icônes au trait. `js/seance-fx.js` : anneau, chiffres qui défilent, nombres qui montent, consigne courte.
 - `js/data.js`, `js/finance-data.js` : contenu (séances, aliments, leçons…).
 - `css/cap.css` : le système de design, seule feuille : jetons (noir bleuté, verre flouté, un seul
-  accent chaud, texte fin 13/17/34 px et 64 px pour les grands chiffres, espacements multiples de
+  accent bleu clair « Glacier », texte fin 13/17/34 px et 64 px pour les grands chiffres, espacements multiples de
   8 px, rayons 12 et 24 px, ressorts), puis les composants (carte, bouton, liste, onglets, orbites).
 - Retirés de l'écran (déc. 2026), données gardées et toujours comptées (XP, chaîne) : ton double,
   rival, défis, trophées, boussole, Vrai ou bullshit, livres, programme, photo de la semaine

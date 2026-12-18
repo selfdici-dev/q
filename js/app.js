@@ -24,6 +24,7 @@ import { wakeAt8 } from './routines.js';
 import { icon } from './icons.js';
 import { ringFill, rollDigits, countAt, shortCue } from './seance-fx.js';
 import { silhouetteSVG, targetFor } from './silhouette.js';
+import { muscleMapSVG, workedBy, labels } from './muscles.js';
 import { dayOrbit, orbitPoint, sessionCount, starField, skyShadows } from './orbit.js';
 
 const STORE = 'cap-v1';
@@ -631,7 +632,7 @@ function viewSession() {
     <section class="card glass hero">
       <div class="card-head"><h2>${done ? 'Faite aujourd’hui · voici la prochaine' : 'Ta séance du jour'}</h2></div>
       <div class="seg-ctl" data-seg="mins" role="group" aria-label="Durée">${[15, 20].map((m) => `<button class="seg ${mins === m ? 'on' : ''}" data-act="sport-min" data-v="${m}" aria-pressed="${mins === m}">${m} minutes</button>`).join('')}</div>
-      <ol class="list moves">${plan.moves.map((m) => `<li class="item move">
+      <ol class="list moves">${plan.moves.map((m) => `<li class="item move" data-act="move-open" data-name="${esc(m.name)}" role="button" tabindex="0">
         <span class="sil-tile">${silhouetteSVG(m.name, { animate: !reduceMotion(), target: m.move?.target ?? '', tight: true })}</span>
         <span class="item-text"><small>${esc(catName[m.cat])}</small><strong>${esc(m.name)}</strong><small>${esc(aimOf(m))}</small></span>
         <a class="icon-btn small" href="${demoUrl(m.name)}" target="_blank" rel="noopener" aria-label="Voir une démo vidéo de ${esc(m.name)}">${icon('play')}</a>
@@ -647,10 +648,26 @@ function viewSession() {
     <p class="hint center">Chaque séance change d’exercices. Toutes tes répétitions réussies : la suivante est un peu plus dure.</p>`;
 }
 
+// La fiche d'un exercice : le personnage, la carte des muscles, la consigne, la démo.
+function moveSheet(name) {
+  const plan = planSession(state.sport, state.records);
+  const m = plan.moves.find((x) => x.name === name);
+  const extra = [...plan.warm, ...plan.calm].find((x) => x.name === name);
+  const how = m?.move.steps[m.step]?.how ?? extra?.cue ?? '';
+  const w = workedBy(name, MOVES);
+  openSheet(esc(name), `<div class="move-sheet">
+      <div class="ms-fig">${silhouetteSVG(name, { animate: !reduceMotion(), target: targetFor(name, MOVES) })}</div>
+      ${m ? `<p class="pill on">${esc(aimOf(m))}</p>` : ''}
+      ${w.primary.length ? muscleMapSVG(w) : ''}
+      ${how ? `<p class="ms-how">${esc(how)}</p>` : ''}
+      ${m ? `<a class="btn block" href="${demoUrl(name)}" target="_blank" rel="noopener">${icon('play')}Voir une démo vidéo</a>` : ''}
+    </div>`);
+}
+
 function stepsSheet(which) {
   const plan = planSession(state.sport, state.records);
   const list = which === 'warm' ? plan.warm : plan.calm;
-  openSheet(which === 'warm' ? 'Échauffement posture' : 'Retour au calme', `<ol class="list">${list.map((x) => `<li class="item move">
+  openSheet(which === 'warm' ? 'Échauffement posture' : 'Retour au calme', `<ol class="list">${list.map((x) => `<li class="item move" data-act="move-open" data-name="${esc(x.name)}" role="button" tabindex="0">
       <span class="sil-tile">${silhouetteSVG(x.name, { animate: !reduceMotion(), tight: true })}</span>
       <span class="item-text"><strong>${esc(x.name)}</strong><small>${esc(x.cue)}</small></span></li>`).join('')}</ol>`);
 }
@@ -917,7 +934,7 @@ function renderPlayer() {
         </svg>
         <span class="d-trail" aria-hidden="true"></span>
         <span class="d-dot" aria-hidden="true"></span>
-        <div class="clock" id="player-clock" role="timer"><span class="pl-fig${rest ? ' dim' : ''}" aria-hidden="true">${silhouetteSVG(rest ? next?.name : s.name, { animate: !reduceMotion() && !!player.endAt && !rest, target: targetFor(rest ? next?.name : s.name, MOVES) })}</span><span class="num roll" data-roll="pl" id="player-digits">${fmtStep(player.remaining)}</span><small>${rest ? 'respire' : s.secs >= 60 && player.remaining >= 60 ? 'minutes' : 'secondes'}</small></div>
+        <div class="clock" id="player-clock" role="timer">${rest && next ? `<span class="pl-map">${muscleMapSVG(workedBy(next.name, MOVES), { legend: false })}</span>` : `<span class="pl-fig" aria-hidden="true">${silhouetteSVG(s.name, { animate: !reduceMotion() && !!player.endAt, target: targetFor(s.name, MOVES) })}</span>`}<span class="num roll" data-roll="pl" id="player-digits">${fmtStep(player.remaining)}</span><small>${rest ? 'respire' : s.secs >= 60 && player.remaining >= 60 ? 'minutes' : 'secondes'}</small></div>
       </div>
       ${rest ? logRow() : ''}
       ${s.kind === 'work' && t?.harder ? '<button class="btn ghost small" data-act="reps-reset">Version plus dure : record à zéro</button>' : ''}
@@ -1046,6 +1063,7 @@ const actions = {
     render();
   },
   'steps-open'(el) { stepsSheet(el.dataset.v); },
+  'move-open'(el) { moveSheet(el.dataset.name); },
   'run-open'() { runSheet(); },
   'run-save'() {
     const r = runOf($('#run-min')?.value, $('#run-km')?.value);
@@ -1289,6 +1307,9 @@ async function importFile(file) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
+  // les lignes d'exercice s'ouvrent aussi au clavier (Entrée ou Espace)
+  const row = e.target.closest?.('[data-act="move-open"]');
+  if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moveSheet(row.dataset.name); }
 });
 
 document.addEventListener('visibilitychange', () => {

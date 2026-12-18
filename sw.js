@@ -1,10 +1,10 @@
 // Cache hors ligne. Incrémente VERSION à chaque modification des fichiers.
-const VERSION = 'cap-v168';
+const VERSION = 'cap-v169';
 const FILES = [
   './', './index.html', './css/cap.css', './manifest.webmanifest',
   './js/app.js', './js/logic.js', './js/data.js', './js/sport.js', './js/orbit.js',
   './js/money.js', './js/finance-data.js', './js/summary.js', './js/backup.js', './js/routines.js',
-  './js/icons.js', './js/seance-fx.js', './js/silhouette.js', './js/figures.js', './js/poses.js',
+  './js/icons.js', './js/seance-fx.js', './js/silhouette.js', './js/muscles.js', './js/figures.js', './js/poses.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 

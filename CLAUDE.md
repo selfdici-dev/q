@@ -25,6 +25,9 @@ le minuteur (séance, point blanc + traînée), le niveau (Progrès).
 - `js/silhouette.js` : les personnages des exercices en silhouette pleine (muscle travaillé allumé,
   tapis, parallettes, élastique). Le mouvement vient de `js/poses.js` joué par `js/figures.js`
   (son ancien dessin `figureSVG` n'est plus affiché).
+- `js/muscles.js` : la carte des muscles (corps de face et de dos, 16 zones), principaux en rouge (`m1`),
+  secondaires en jaune (`m2`), par id de `MOVES` ou par nom de geste (`WORKED`). Fiche d'un exercice
+  (`moveSheet`), carte de l'exercice suivant pendant la pause.
 - `js/routines.js` : gardé pour les bilans (`summary.js`) et le réveil à 8 h.
 - `js/icons.js` : icônes au trait. `js/seance-fx.js` : anneau, chiffres qui défilent, nombres qui montent, consigne courte.
 - `js/data.js`, `js/finance-data.js` : contenu (séances, aliments, leçons…).

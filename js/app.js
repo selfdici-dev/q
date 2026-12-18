@@ -15,7 +15,7 @@ import {
   DEFAULT_HABITS, DEFAULT_RULES, workoutById, WEEK_PLAN, baseName, demoUrl,
 } from './data.js';
 import {
-  planSession, sessionSteps, finishSession, aimOf, minutesOf, runOf, pace, CATS,
+  planSession, sessionSteps, finishSession, aimOf, minutesOf, runOf, pace, CATS, MOVES,
 } from './sport.js';
 import { createMoney, DEFAULT_CALC, DEFAULT_WEALTH } from './money.js';
 import { daySummary, weekSummary } from './summary.js';
@@ -23,6 +23,7 @@ import { backupStatus, validateBackup } from './backup.js';
 import { wakeAt8 } from './routines.js';
 import { icon } from './icons.js';
 import { ringFill, rollDigits, countAt, shortCue } from './seance-fx.js';
+import { silhouetteSVG, targetFor } from './silhouette.js';
 import { dayOrbit, orbitPoint, sessionCount, starField, skyShadows } from './orbit.js';
 
 const STORE = 'cap-v1';
@@ -630,8 +631,8 @@ function viewSession() {
     <section class="card glass hero">
       <div class="card-head"><h2>${done ? 'Faite aujourd’hui · voici la prochaine' : 'Ta séance du jour'}</h2></div>
       <div class="seg-ctl" data-seg="mins" role="group" aria-label="Durée">${[15, 20].map((m) => `<button class="seg ${mins === m ? 'on' : ''}" data-act="sport-min" data-v="${m}" aria-pressed="${mins === m}">${m} minutes</button>`).join('')}</div>
-      <ol class="list moves">${plan.moves.map((m, i) => `<li class="item move">
-        <span class="node-s num" aria-hidden="true">${i + 1}</span>
+      <ol class="list moves">${plan.moves.map((m) => `<li class="item move">
+        <span class="sil-tile">${silhouetteSVG(m.name, { animate: !reduceMotion(), target: m.move?.target ?? '', tight: true })}</span>
         <span class="item-text"><small>${esc(catName[m.cat])}</small><strong>${esc(m.name)}</strong><small>${esc(aimOf(m))}</small></span>
         <a class="icon-btn small" href="${demoUrl(m.name)}" target="_blank" rel="noopener" aria-label="Voir une démo vidéo de ${esc(m.name)}">${icon('play')}</a>
       </li>`).join('')}</ol>
@@ -649,8 +650,8 @@ function viewSession() {
 function stepsSheet(which) {
   const plan = planSession(state.sport, state.records);
   const list = which === 'warm' ? plan.warm : plan.calm;
-  openSheet(which === 'warm' ? 'Échauffement posture' : 'Retour au calme', `<ol class="list">${list.map((x, i) => `<li class="item move">
-      <span class="node-s num" aria-hidden="true">${i + 1}</span>
+  openSheet(which === 'warm' ? 'Échauffement posture' : 'Retour au calme', `<ol class="list">${list.map((x) => `<li class="item move">
+      <span class="sil-tile">${silhouetteSVG(x.name, { animate: !reduceMotion(), tight: true })}</span>
       <span class="item-text"><strong>${esc(x.name)}</strong><small>${esc(x.cue)}</small></span></li>`).join('')}</ol>`);
 }
 
@@ -916,7 +917,7 @@ function renderPlayer() {
         </svg>
         <span class="d-trail" aria-hidden="true"></span>
         <span class="d-dot" aria-hidden="true"></span>
-        <div class="clock" id="player-clock" role="timer"><span class="num roll" data-roll="pl" id="player-digits">${fmtStep(player.remaining)}</span><small>${rest ? 'respire' : s.secs >= 60 && player.remaining >= 60 ? 'minutes' : 'secondes'}</small></div>
+        <div class="clock" id="player-clock" role="timer"><span class="pl-fig${rest ? ' dim' : ''}" aria-hidden="true">${silhouetteSVG(rest ? next?.name : s.name, { animate: !reduceMotion() && !!player.endAt && !rest, target: targetFor(rest ? next?.name : s.name, MOVES) })}</span><span class="num roll" data-roll="pl" id="player-digits">${fmtStep(player.remaining)}</span><small>${rest ? 'respire' : s.secs >= 60 && player.remaining >= 60 ? 'minutes' : 'secondes'}</small></div>
       </div>
       ${rest ? logRow() : ''}
       ${s.kind === 'work' && t?.harder ? '<button class="btn ghost small" data-act="reps-reset">Version plus dure : record à zéro</button>' : ''}

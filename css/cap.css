@@ -418,7 +418,7 @@ html[data-dir="back"]::view-transition-new(view) { animation-name: vt-in-back; }
 /* Le minuteur en orbite : un point blanc lumineux, sa traînée, son halo. */
 .orbit-dial { position: relative; width: min(76vw, 34dvh, 300px); aspect-ratio: 1; flex: none; --a: 0deg; }
 .orbit-dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-.orbit-dial circle { fill: none; }
+.orbit-dial > svg circle { fill: none; }
 .d-track { stroke: color-mix(in srgb, var(--tint) 10%, transparent); stroke-width: 1.5; }
 .d-ticks { stroke: color-mix(in srgb, var(--tint) 16%, transparent); stroke-width: 4; stroke-dasharray: 0.08 0.92; }
 .d-arc { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
@@ -440,7 +440,7 @@ html[data-dir="back"]::view-transition-new(view) { animation-name: vt-in-back; }
 }
 .paused .d-dot, .paused .d-trail { opacity: 0.45; }
 .orbit-dial .clock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); }
-.orbit-dial .clock > .num { font-size: clamp(56px, 9dvh, 84px); line-height: 1; font-weight: 200; letter-spacing: -0.04em; color: var(--text-strong); text-shadow: 0 0 32px color-mix(in srgb, var(--accent-hi) 35%, transparent); }
+.orbit-dial .clock > .num { font-size: clamp(44px, 7dvh, 64px); line-height: 1; font-weight: 200; letter-spacing: -0.04em; color: var(--text-strong); text-shadow: 0 0 32px color-mix(in srgb, var(--accent-hi) 35%, transparent); }
 .orbit-dial .clock small { color: var(--text-2); letter-spacing: 0.12em; text-transform: uppercase; font-size: 11px; }
 .orbit-dial .clock .dg { height: 1em; line-height: 1em; }
 .orbit-dial .clock.hurry > .num { color: var(--accent-hi); }
@@ -673,3 +673,22 @@ body.playing #toast { bottom: calc(var(--safe-b) + 120px); }
 #player.done .stats b { font-weight: 200; }
 #player.done .stats { margin: var(--s1) 0; }
 #player.done .end-q { min-height: 64px; }
+
+/* ---------- Personnages : silhouette pleine, muscle allumé, matériel ---------- */
+
+.sil { overflow: visible; width: 100%; height: 100%; }
+.sil-body { fill: none; stroke: var(--sil, #e8eef6); stroke-linecap: round; stroke-linejoin: round; }
+.sil-head { fill: var(--sil, #e8eef6); stroke: none; }
+.sil-far { stroke: var(--sil-far, #5d7391); }
+.sil-lit { stroke: var(--accent); filter: drop-shadow(0 0 2.5px var(--accent)); }
+.sil-head.sil-lit { fill: var(--accent); }
+.sil-mat { fill: color-mix(in srgb, var(--tint) 14%, transparent); }
+.sil-gear { fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; }
+.sil-band { fill: none; stroke: #8df0b0; stroke-width: 1.8; stroke-linecap: round; }
+
+.pl-fig { display: block; width: 74%; aspect-ratio: 8 / 5; margin-top: 4%; }
+.pl-fig.dim { opacity: 0.45; }
+.pl-fig:empty { display: none; }
+.orbit-dial .clock { gap: 4px; }
+.sil-tile { flex: none; width: 88px; height: 64px; border-radius: var(--r-s); background: var(--surface-2); padding: 0; display: grid; place-items: center; overflow: hidden; }
+.sil-tile .sil { width: 92%; height: 92%; }

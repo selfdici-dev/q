@@ -7,7 +7,7 @@ Appli personnelle pour **tenir le cap**, un jour à la fois : ta séance de 15 m
 | Onglet | Ce qu’il y a |
 | --- | --- |
 | Aujourd’hui | Bonjour et la date, un grand anneau qui montre ta journée : la séance, la course et tes 3 quêtes sont des points de lumière en orbite qui s’allument quand tu les termines. Tout est fait : l’anneau brille et c’est la fête. En dessous, la séance du jour, tes quêtes (une touche : minimum, deux : complet) et ta course. |
-| Séance | La séance de 15 min (ou 20) que Cap compose à chaque fois : 3 min de posture, un circuit de 3 exercices qui changent d’une séance à l’autre, 2 min de retour au calme. Toutes tes répétitions réussies : la suivante est un peu plus dure. Lecteur plein écran : le nom de l’exercice en grand, une consigne courte, le minuteur en orbite (un point blanc lumineux avec sa traînée), l’exercice suivant, bips 3-2-1, vibrations, coach vocal (facultatif), médaille et fête à la fin. |
+| Séance | La séance de 15 min (ou 20) que Cap compose à chaque fois : 3 min de posture, un circuit de 3 exercices qui changent d’une séance à l’autre, 2 min de retour au calme. Toutes tes répétitions réussies : la suivante est un peu plus dure. Chaque exercice a son personnage en silhouette pleine, qui bouge au bon rythme, avec le muscle travaillé allumé et ton matériel dessiné (tapis, parallettes, élastique). Lecteur plein écran : le nom de l’exercice en grand, une consigne courte, le personnage au centre du minuteur en orbite (un point blanc lumineux avec sa traînée), l’exercice suivant, bips 3-2-1, vibrations, coach vocal (facultatif), médaille et fête à la fin. |
 | Progrès | Moi : ton niveau en orbite qui se remplit, ton grade, tes séances passées en étoiles, ta régularité. Argent : le parcours finance. |
 
 Les réglages (sauvegarde, bilan à copier pour Claude, durée de la séance, coach vocal, quêtes) sont derrière la roue dentée, en haut à droite.
@@ -27,7 +27,7 @@ Un seul système de design (`css/cap.css`), « Orbite », ambiance « Glacier »
 
 ## Ce qui a été retiré de l’écran (décembre 2026)
 
-Ton double, le rival, les défis de la semaine, le mur des records, les livres, la boussole et Vrai ou bullshit, l’écran programme, la photo de la semaine, les jeux et les décors, le focus 25 min, les révisions, les routines matin et soir, le sommeil, les trophées, les leçons sur le corps ; puis l’onglet Manger et ses recettes, la créatine, le tour de taille, « envie de scroller », les jours de chaîne, le sprint, les records et courses de Progrès, les personnages des exercices. **Leurs données sont gardées** sur le téléphone et dans la sauvegarde, et tout ce qui a été fait compte toujours pour l’XP et la chaîne. Les photos déjà prises restent dans le stockage du navigateur.
+Ton double, le rival, les défis de la semaine, le mur des records, les livres, la boussole et Vrai ou bullshit, l’écran programme, la photo de la semaine, les jeux et les décors, le focus 25 min, les révisions, les routines matin et soir, le sommeil, les trophées, les leçons sur le corps ; puis l’onglet Manger et ses recettes, la créatine, le tour de taille, « envie de scroller », les jours de chaîne, le sprint, les records et courses de Progrès. **Leurs données sont gardées** sur le téléphone et dans la sauvegarde, et tout ce qui a été fait compte toujours pour l’XP et la chaîne. Les photos déjà prises restent dans le stockage du navigateur.
 
 ## Installer sur le téléphone
 

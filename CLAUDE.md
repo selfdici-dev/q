@@ -22,6 +22,9 @@ le minuteur (séance, point blanc + traînée), le niveau (Progrès).
 - `js/orbit.js` : l'orbite de la journée (séance, 3 quêtes, course), le nombre de séances
   (étoiles de Progrès), la poussière d'étoiles du fond. `state.ui.orbitDay` : le jour où
   l'anneau complet a déjà été fêté.
+- `js/silhouette.js` : les personnages des exercices en silhouette pleine (muscle travaillé allumé,
+  tapis, parallettes, élastique). Le mouvement vient de `js/poses.js` joué par `js/figures.js`
+  (son ancien dessin `figureSVG` n'est plus affiché).
 - `js/routines.js` : gardé pour les bilans (`summary.js`) et le réveil à 8 h.
 - `js/icons.js` : icônes au trait. `js/seance-fx.js` : anneau, chiffres qui défilent, nombres qui montent, consigne courte.
 - `js/data.js`, `js/finance-data.js` : contenu (séances, aliments, leçons…).
@@ -33,7 +36,7 @@ le minuteur (séance, point blanc + traînée), le niveau (Progrès).
   (photos toujours dans IndexedDB `cap-photos`), jeux, décors, focus, révisions, routines,
   sommeil, leçons sur le corps, déficit ; puis (2ᵉ refonte) l'onglet Manger, les recettes, la
   créatine, le tour de taille, l'anti-TikTok, la chaîne affichée, le sprint, les records et
-  courses de Progrès, les pictogrammes des exercices. Leurs modules et images sont supprimés.
+  courses de Progrès. Leurs modules et images sont supprimés.
 - `tests/*.test.js` : tests `node --test`. `sw.js` : cache hors ligne.
 
 ## Règles

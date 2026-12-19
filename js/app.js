@@ -23,8 +23,7 @@ import { backupStatus, validateBackup } from './backup.js';
 import { wakeAt8 } from './routines.js';
 import { icon } from './icons.js';
 import { ringFill, rollDigits, countAt, shortCue } from './seance-fx.js';
-import { silhouetteSVG, targetFor } from './silhouette.js';
-import { muscleMapSVG, workedBy, labels } from './muscles.js';
+import { muscleMapSVG, muscleThumbSVG, workedBy, labels } from './muscles.js';
 import { dayOrbit, orbitPoint, sessionCount, starField, skyShadows } from './orbit.js';
 
 const STORE = 'cap-v1';
@@ -633,7 +632,7 @@ function viewSession() {
       <div class="card-head"><h2>${done ? 'Faite aujourd’hui · voici la prochaine' : 'Ta séance du jour'}</h2></div>
       <div class="seg-ctl" data-seg="mins" role="group" aria-label="Durée">${[15, 20].map((m) => `<button class="seg ${mins === m ? 'on' : ''}" data-act="sport-min" data-v="${m}" aria-pressed="${mins === m}">${m} minutes</button>`).join('')}</div>
       <ol class="list moves">${plan.moves.map((m) => `<li class="item move" data-act="move-open" data-name="${esc(m.name)}" role="button" tabindex="0">
-        <span class="sil-tile">${silhouetteSVG(m.name, { animate: !reduceMotion(), target: m.move?.target ?? '', tight: true })}</span>
+        <span class="mm-tile" aria-hidden="true">${muscleThumbSVG(workedBy(m.name, MOVES))}</span>
         <span class="item-text"><small>${esc(catName[m.cat])}</small><strong>${esc(m.name)}</strong><small>${esc(aimOf(m))}</small></span>
         <a class="icon-btn small" href="${demoUrl(m.name)}" target="_blank" rel="noopener" aria-label="Voir une démo vidéo de ${esc(m.name)}">${icon('play')}</a>
       </li>`).join('')}</ol>
@@ -656,7 +655,6 @@ function moveSheet(name) {
   const how = m?.move.steps[m.step]?.how ?? extra?.cue ?? '';
   const w = workedBy(name, MOVES);
   openSheet(esc(name), `<div class="move-sheet">
-      <div class="ms-fig">${silhouetteSVG(name, { animate: !reduceMotion(), target: targetFor(name, MOVES) })}</div>
       ${m ? `<p class="pill on">${esc(aimOf(m))}</p>` : ''}
       ${w.primary.length ? muscleMapSVG(w) : ''}
       ${how ? `<p class="ms-how">${esc(how)}</p>` : ''}
@@ -668,7 +666,7 @@ function stepsSheet(which) {
   const plan = planSession(state.sport, state.records);
   const list = which === 'warm' ? plan.warm : plan.calm;
   openSheet(which === 'warm' ? 'Échauffement posture' : 'Retour au calme', `<ol class="list">${list.map((x) => `<li class="item move" data-act="move-open" data-name="${esc(x.name)}" role="button" tabindex="0">
-      <span class="sil-tile">${silhouetteSVG(x.name, { animate: !reduceMotion(), tight: true })}</span>
+      <span class="mm-tile" aria-hidden="true">${muscleThumbSVG(workedBy(x.name, MOVES))}</span>
       <span class="item-text"><strong>${esc(x.name)}</strong><small>${esc(x.cue)}</small></span></li>`).join('')}</ol>`);
 }
 
@@ -910,6 +908,8 @@ function renderPlayer() {
     : s.kind === 'work' && t?.best != null ? `Record ${t.best} · vise ${t.target}`
       : shortCue(s.cue);
   const upNext = rest ? next : player.steps.slice(player.i + 1).find((x) => x.kind !== 'rest');
+  // le corps de l'exercice en cours (pendant la pause : celui du suivant)
+  const plWorked = workedBy(rest && next ? next.name : s.name, MOVES);
   el.innerHTML = `
     <div class="pl-top">
       <button class="icon-btn" data-act="player-stop" aria-label="Arrêter la séance">${icon('x')}</button>
@@ -934,7 +934,7 @@ function renderPlayer() {
         </svg>
         <span class="d-trail" aria-hidden="true"></span>
         <span class="d-dot" aria-hidden="true"></span>
-        <div class="clock" id="player-clock" role="timer">${rest && next ? `<span class="pl-map">${muscleMapSVG(workedBy(next.name, MOVES), { legend: false })}</span>` : `<span class="pl-fig" aria-hidden="true">${silhouetteSVG(s.name, { animate: !reduceMotion() && !!player.endAt, target: targetFor(s.name, MOVES) })}</span>`}<span class="num roll" data-roll="pl" id="player-digits">${fmtStep(player.remaining)}</span><small>${rest ? 'respire' : s.secs >= 60 && player.remaining >= 60 ? 'minutes' : 'secondes'}</small></div>
+        <div class="clock" id="player-clock" role="timer">${plWorked.primary.length ? `<span class="pl-map${player.endAt && !rest ? ' live' : ''}" aria-hidden="true">${muscleMapSVG(plWorked, { legend: false })}</span>` : ''}<span class="num roll" data-roll="pl" id="player-digits">${fmtStep(player.remaining)}</span><small>${rest ? 'respire' : s.secs >= 60 && player.remaining >= 60 ? 'minutes' : 'secondes'}</small></div>
       </div>
       ${rest ? logRow() : ''}
       ${s.kind === 'work' && t?.harder ? '<button class="btn ghost small" data-act="reps-reset">Version plus dure : record à zéro</button>' : ''}

@@ -22,12 +22,11 @@ le minuteur (séance, point blanc + traînée), le niveau (Progrès).
 - `js/orbit.js` : l'orbite de la journée (séance, 3 quêtes, course), le nombre de séances
   (étoiles de Progrès), la poussière d'étoiles du fond. `state.ui.orbitDay` : le jour où
   l'anneau complet a déjà été fêté.
-- `js/silhouette.js` : les personnages des exercices en silhouette pleine (muscle travaillé allumé,
-  tapis, parallettes, élastique). Le mouvement vient de `js/poses.js` joué par `js/figures.js`
-  (son ancien dessin `figureSVG` n'est plus affiché).
-- `js/muscles.js` : la carte des muscles (corps de face et de dos, 16 zones), principaux en rouge (`m1`),
-  secondaires en jaune (`m2`), par id de `MOVES` ou par nom de geste (`WORKED`). Fiche d'un exercice
-  (`moveSheet`), carte de l'exercice suivant pendant la pause.
+- `js/muscles.js` : les personnages des exercices = un corps musclé de face et de dos (contour clair,
+  16 zones), principaux en rouge (`m1`), secondaires en jaune (`m2`), par id de `MOVES` ou par nom de
+  geste (`WORKED`). Vignette d'un seul côté (`muscleThumbSVG`, `bestSide`) dans les listes, grand corps
+  dans la fiche (`moveSheet`), au centre du minuteur (muscles rouges qui pulsent), et pendant la pause
+  celui de l'exercice suivant. Les anciens bonshommes animés (silhouette, figures, poses) sont supprimés.
 - `js/routines.js` : gardé pour les bilans (`summary.js`) et le réveil à 8 h.
 - `js/icons.js` : icônes au trait. `js/seance-fx.js` : anneau, chiffres qui défilent, nombres qui montent, consigne courte.
 - `js/data.js`, `js/finance-data.js` : contenu (séances, aliments, leçons…).

@@ -35,3 +35,18 @@ test('la carte colore les principaux en rouge (m1) et les secondaires en jaune (
   assert.match(svg, /Pectoraux/);
   assert.doesNotMatch(muscleMapSVG({ primary: ['pecs'] }, { legend: false }), /figcaption/);
 });
+
+test('la vignette montre le côté des muscles principaux', async () => {
+  const { bestSide, muscleThumbSVG } = await import('../js/muscles.js');
+  assert.equal(bestSide({ primary: ['pecs'] }), 'face');
+  assert.equal(bestSide({ primary: ['dos', 'epaules-arr'] }), 'dos');
+  assert.equal(bestSide({ primary: ['epaules'] }), 'face');
+  assert.match(muscleThumbSVG({ primary: ['dos'] }), /mb-dos/);
+  assert.equal((muscleThumbSVG({ primary: ['pecs'] }).match(/mb-face|mb-dos/g) ?? []).length, 1);
+});
+
+test('vignette : cadrée sur le haut du corps si les jambes ne travaillent pas', async () => {
+  const { muscleThumbSVG } = await import('../js/muscles.js');
+  assert.match(muscleThumbSVG({ primary: ['pecs'] }), /viewBox="8 0 84 124"/);
+  assert.match(muscleThumbSVG({ primary: ['abdos'], secondary: ['quadriceps'] }), /viewBox="6 0 88 216"/);
+});
